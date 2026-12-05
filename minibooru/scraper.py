@@ -664,6 +664,89 @@ def find_all_media(soup: BeautifulSoup, base: str, opt: Options, post_url: str =
 
 
 # ---------- main entry ----------
+def _listing_cards(f, page_url, page_no, first, opt, seen_posts, log):
+    """The not-yet-seen post cards on one listing page, with the page itself; None when the listing has ended."""
+    log(f"Listing page {page_no}: {page_url}")
+    try:
+        soup = f.page(page_url)
+    except ScrapeError as e:
+        if page_no > first and "HTTP 404" in str(e):
+            log("  no more pages")
+            return None
+        raise
+    cards = [cd for cd in parse_listing(soup, page_url, opt) if cd.url not in seen_posts]
+    log(f"  found {len(cards)} new post cards")
+    if not cards:
+        log("  end of listing" if page_no > first else "  none found: try the advanced selectors (card/title)"
+            + ("" if page_no > first or first == 1 else ", or check that this site has a page that far back"))
+        return None
+    return soup, cards
+
+
+def _date_limit_reached(older, stats, log):
+    """Two posts in a row dated before the cutoff end the run (one old pinned post at the top does not)."""
+    if older >= 2:
+        stats["stopped"] = 2
+        log("Reached the date limit: stopping.")
+        return True
+    return False
+
+
+def _scrape_card(c, f, card, opt, stats, log, older):
+    """One post card from a listing: check its date, keywords and whether it's already saved, then import it.
+    Returns (posts in a row dated before the cutoff, whether to stop the run)."""
+    if _too_old(card.posted, opt.until):
+        older += 1
+        log(f"  '{card.title[:60]}' is dated {card.posted[:10]}, before the cutoff {opt.until}")
+        return older, _date_limit_reached(older, stats, log)
+    if opt.until and card.posted:
+        older = 0
+    hits = core.keyword_match(card.title, opt.keywords)
+    if not hits:
+        stats["filtered"] += 1
+        return older, False
+    stats["matched"] += 1
+    if c.execute("SELECT 1 FROM scraped s JOIN posts p ON p.id=s.post_id WHERE s.post_url=?", (card.url,)).fetchone():
+        stats["already"] += 1
+        if opt.stop_on_known:
+            stats["stopped"] = 1
+            log("  reached a post that is already saved: stopping, the rest is older")
+            return older, True
+        return older, False
+    log(f"+ {card.title}  [{', '.join(hits)}]" + (f"  · dated {card.posted[:10]}" if card.posted else ""))
+    f.in_post = True
+    try:
+        _import_post(c, f, card, opt, stats, log)
+        if opt.until:
+            older = 0
+    except TooOld as e:
+        older += 1
+        log(f"  dated {str(e)[:10]}, before the cutoff {opt.until}: not imported")
+        if _date_limit_reached(older, stats, log):
+            return older, True
+    except ScrapeError as e:
+        if "too many" in str(e) or isinstance(e, Cancelled):
+            raise
+        stats["error"] += 1
+        log(f"  skipped: {e}")
+    except (httpx.HTTPError, ValueError, ConnectionError) as e:
+        stats["error"] += 1
+        log(f"  skipped: {e or type(e).__name__}")
+    finally:
+        f.in_post = False
+    c.commit()
+    return older, False
+
+
+def _record_run(c, url, opt, stats, started, took):
+    """One row in History for every run, however it ended."""
+    c.execute("INSERT INTO scrape_runs(url, keywords, started, finished, duration_s, seen, matched, new, duplicate, already, errors, kind)"
+              " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+              (url, ", ".join(opt.keywords), started, datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"), int(took),
+               stats["seen"], stats["matched"], stats["new"], stats["duplicate"], stats["already"], stats["error"], opt.kind))
+    c.commit()
+
+
 def scrape(c, url: str, opt: Options, log=print) -> dict:
     stats = {"seen": 0, "matched": 0, "new": 0, "duplicate": 0, "already": 0, "filtered": 0, "error": 0, "stopped": 0, "cancelled": 0}
     if not [k for k in opt.keywords if k.strip()]:
@@ -690,20 +773,10 @@ def scrape(c, url: str, opt: Options, log=print) -> dict:
                 log(f"Next page {page_url} was already visited (the site loops back): stopping.")
                 break
             visited.add(page_url)
-            log(f"Listing page {page_no}: {page_url}")
-            try:
-                soup = f.page(page_url)
-            except ScrapeError as e:
-                if page_no > first and "HTTP 404" in str(e):
-                    log("  no more pages")
-                    break
-                raise
-            cards = [cd for cd in parse_listing(soup, page_url, opt) if cd.url not in seen_posts]
-            log(f"  found {len(cards)} new post cards")
-            if not cards:
-                log("  end of listing" if page_no > first else "  none found: try the advanced selectors (card/title)"
-                    + ("" if page_no > first or first == 1 else ", or check that this site has a page that far back"))
+            listing = _listing_cards(f, page_url, page_no, first, opt, seen_posts, log)
+            if listing is None:
                 break
+            soup, cards = listing
             for card in cards:
                 if opt.cancel is not None and opt.cancel.is_set():
                     raise Cancelled("stopped by you")
@@ -711,52 +784,9 @@ def scrape(c, url: str, opt: Options, log=print) -> dict:
                     break
                 seen_posts.add(card.url)
                 stats["seen"] += 1
-                if _too_old(card.posted, opt.until):
-                    older += 1
-                    log(f"  '{card.title[:60]}' is dated {card.posted[:10]}, before the cutoff {opt.until}")
-                    if older >= 2:        # two in a row, so one old pinned post at the top does not end the run
-                        stats["stopped"] = 2
-                        log("Reached the date limit: stopping.")
-                        break
-                    continue
-                if opt.until and card.posted:
-                    older = 0
-                hits = core.keyword_match(card.title, opt.keywords)
-                if not hits:
-                    stats["filtered"] += 1
-                    continue
-                stats["matched"] += 1
-                if c.execute("SELECT 1 FROM scraped s JOIN posts p ON p.id=s.post_id WHERE s.post_url=?", (card.url,)).fetchone():
-                    stats["already"] += 1
-                    if opt.stop_on_known:
-                        stats["stopped"] = 1
-                        log("  reached a post that is already saved: stopping, the rest is older")
-                        break
-                    continue
-                log(f"+ {card.title}  [{', '.join(hits)}]" + (f"  · dated {card.posted[:10]}" if card.posted else ""))
-                f.in_post = True
-                try:
-                    _import_post(c, f, card, opt, stats, log)
-                    if opt.until:
-                        older = 0
-                except TooOld as e:
-                    older += 1
-                    log(f"  dated {str(e)[:10]}, before the cutoff {opt.until}: not imported")
-                    if older >= 2:
-                        stats["stopped"] = 2
-                        log("Reached the date limit: stopping.")
-                        break
-                except ScrapeError as e:
-                    if "too many" in str(e) or isinstance(e, Cancelled):
-                        raise
-                    stats["error"] += 1
-                    log(f"  skipped: {e}")
-                except (httpx.HTTPError, ValueError, ConnectionError) as e:
-                    stats["error"] += 1
-                    log(f"  skipped: {e or type(e).__name__}")
-                finally:
-                    f.in_post = False
-                c.commit()
+                older, stop = _scrape_card(c, f, card, opt, stats, log, older)
+                if stop:
+                    break
             if stats["stopped"]:
                 break
             page_url = find_next(soup, page_url) or guess_next(page_url)
@@ -778,11 +808,7 @@ def scrape(c, url: str, opt: Options, log=print) -> dict:
     finally:
         f.client.close()
     took = time.time() - t0
-    c.execute("INSERT INTO scrape_runs(url, keywords, started, finished, duration_s, seen, matched, new, duplicate, already, errors, kind)"
-              " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-              (url, ", ".join(opt.keywords), started, datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"), int(took),
-               stats["seen"], stats["matched"], stats["new"], stats["duplicate"], stats["already"], stats["error"], opt.kind))
-    c.commit()
+    _record_run(c, url, opt, stats, started, took)
     log("Done: " + ", ".join(f"{k}={v}" for k, v in stats.items()) + f" · took {fmt_duration(took)}")
     if offline is not None:
         raise offline
