@@ -421,7 +421,8 @@ def test_neighbors_follow_list(env):
 
 def test_post_nav_and_page_jump(env):
     from fastapi.testclient import TestClient
-    from minibooru.web import create_app, search_page
+    from minibooru.routes.helpers import search_page
+    from minibooru.web import create_app
     cl = TestClient(create_app())
     with core.connect() as c:
         a, _ = core.ingest(c, img(env / "a.png", "red"), ["robin"])
@@ -466,7 +467,8 @@ def test_old_uploads_backfilled_with_tag(env):
 
 def test_tags_grouped_by_first_letter_with_popup_actions(env, monkeypatch):
     from fastapi.testclient import TestClient
-    from minibooru.web import create_app, letter_groups
+    from minibooru.routes.helpers import letter_groups
+    from minibooru.web import create_app
     monkeypatch.delenv("MINIBOORU_PASSWORD", raising=False)
     names = ["beta", "alpha", "apple", "9lives", "(odd)", "zed"]
     assert [(k, label, [r["name"] for r in g]) for k, label, g in letter_groups([{"name": n} for n in sorted(names)])] == \

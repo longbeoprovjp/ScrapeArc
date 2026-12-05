@@ -4,7 +4,9 @@
 
 The app (package name `minibooru`) is a small tag-based media site: FastAPI + SQLite + Jinja. Read `core.py` top to
 bottom to learn the data model; `scraper.py` is the site-agnostic scraper, `similar.py` the duplicate detection,
-`clip.py` the bookmark saving, `web.py` the pages.
+`clip.py` the bookmark saving. `web.py` builds the app (sign-in, security headers, templates); the pages live in
+`routes/`, one module per topic (`gallery.py`, `tags.py`, `scrape.py`, ...), each with a `register(app, ctx)` that
+`web.create_app` calls in order. `ctx` carries what the pages share: the templates, the app's name and icon, running jobs.
 
     pip install -r requirements-mini.txt
     MINIBOORU_PASSWORD=secret python -m minibooru serve --host 0.0.0.0 --port 8090   # LAN; omit password = open
