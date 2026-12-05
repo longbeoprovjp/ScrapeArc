@@ -86,6 +86,7 @@ def create_app(scheduler: bool = False) -> FastAPI:
     if scheduler:
         watcher.start()
         threading.Thread(target=similar.backfill, args=(core.connect, core.DATA, print), daemon=True).start()
+        threading.Thread(target=core.fill_file_sizes, args=(core.connect, core.DATA, print), daemon=True).start()
 
         def empty_old_bin():   # at start, then daily: Bin entries older than core.TRASH_DAYS go for good
             while True:
@@ -169,6 +170,8 @@ def create_app(scheduler: bool = False) -> FastAPI:
     tpl.env.globals["theme_cfg"] = themes.config()
 
     tpl.env.globals["low_space"] = low_space
+    tpl.env.globals["sort_labels"] = core.SORT_LABELS
+    tpl.env.globals["res_bands"] = {k: v[0] for k, v in core.RES_BANDS.items()}
 
     def failing():
         with core.connect() as c:

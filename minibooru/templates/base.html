@@ -183,7 +183,7 @@ header .brand{min-width:0}header .brand span{overflow:hidden;text-overflow:ellip
 @media (max-width:600px){
  .fchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -12px;padding:2px 12px 4px;flex:0 0 calc(100% + 24px)}
  .fchips::-webkit-scrollbar{display:none}
- .fsel{margin-left:0}.fsel select{flex:1}
+ .fsel{margin-left:0;flex-wrap:wrap;width:100%}.fsel select{flex:1 1 30%;min-width:0}
 }
 /* file pickers: a styled button instead of the browser's plain one */
 input[type=file]{max-width:100%;padding:5px;font-size:13.5px;color:var(--mut)}

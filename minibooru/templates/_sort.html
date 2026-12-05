@@ -4,6 +4,15 @@
 <form class="fsel" method="get" action="{{ sort_action }}">
 {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}<input type="hidden" name="view" value="{{ view }}">
 {% if sources %}<select name="src" aria-label="Show" onchange="this.form.submit()">{% for k, label in sources.items() %}<option value="{{ k }}" {{ 'selected' if src == k }}>{{ label }}</option>{% endfor %}</select>{% endif %}
-<select name="sort" aria-label="Sort" title="By the date the post was made on the original site (the import date if the site gave none)" onchange="this.form.submit()"><option value="new" {{ 'selected' if sort == 'new' }}>Newest first</option><option value="old" {{ 'selected' if sort == 'old' }}>Oldest first</option></select>
+{% set rs = namespace(cur='') %}{% for w in (q or '').split() %}{% if w.lower().startswith('res:') %}{% set rs.cur = w[4:].lower() %}{% endif %}{% endfor %}
+<select aria-label="Resolution" title="By the shorter side of the post's (first) picture or video. Adds res:… to the search" onchange="mbRes(this)"><option value="">Resolution</option>{% for k, label in res_bands.items() %}<option value="{{ k }}" {{ 'selected' if rs.cur == k }}>{{ label }}</option>{% endfor %}</select>
+<select name="sort" aria-label="Sort" title="Date: when the post was made on the original site (the import date if the site gave none). Size: all of a post's files together" onchange="this.form.submit()">{% for k, label in sort_labels.items() %}<option value="{{ k }}" {{ 'selected' if sort == k }}>{{ label }}</option>{% endfor %}</select>
 <noscript><button>Apply</button></noscript></form>
 </div>
+<script>
+// resolution is a search word (res:1080p), so it carries over to tag pages and Prev/Next like the rest of the search
+function mbRes(sel){const f=sel.form;let q=f.querySelector('input[name=q]');
+  if(!q){q=document.createElement('input');q.type='hidden';q.name='q';f.appendChild(q)}
+  const words=(q.value||'').split(/\s+/).filter(w=>w&&!/^res:/i.test(w));if(sel.value)words.push('res:'+sel.value);
+  q.value=words.join(' ');if(!q.value)q.remove();f.submit()}
+</script>

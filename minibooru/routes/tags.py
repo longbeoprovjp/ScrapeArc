@@ -95,7 +95,7 @@ def register(app, ctx):
         return RedirectResponse("/tags", 303)
 
     @app.get("/tag/{name}")
-    def tag_page(request: Request, name: str, page: int = 1, sort: str = "new", view: str = "all", src: str = "all"):
+    def tag_page(request: Request, name: str, page: int = 1, sort: str = "new", view: str = "all", src: str = "all", q: str = ""):
         sort = sort if sort in core.SORTS else "new"
         view = view if view in core.VIEWS else "all"
         src = src if src in core.SOURCES else "all"
@@ -105,7 +105,9 @@ def register(app, ctx):
             if tid is None:
                 raise HTTPException(404, "no such tag")
             t = c.execute("SELECT t.*, cat.color FROM tags t JOIN categories cat ON cat.name=t.category WHERE t.id=?", (tid,)).fetchone()
-            rows, total, page, pages = search_page(c, t["name"], page, sort, view, src=src)
+            q = " ".join(w for w in q.split() if w.lower().startswith("res:"))   # only the resolution word applies here
+            query = f"{t['name']} {q}".strip()
+            rows, total, page, pages = search_page(c, query, page, sort, view, src=src)
             ptags = core.tags_for_posts(c, [r["id"] for r in rows])
             cats = core.type_names(c)
             aliases = [r[0] for r in c.execute("SELECT alias FROM aliases WHERE tag_id=?", (tid,))]
@@ -114,10 +116,10 @@ def register(app, ctx):
         return tpl.TemplateResponse(request, "tag.html", {
             "t": t, "posts": rows, "ptags": ptags, "total": total, "page": page, "pages": pages, "cats": cats, "aliases": aliases,
             "implies": implies, "sort": sort, "view": view, "views": core.VIEWS, "src": src, "sources": core.SOURCES,
-            "here": page_url(base, page, sort=sp, view=vp, src=srcp),
-            "post_qs": list_qs(t["name"], sort, view, src), "jump_action": base,
-            "prev_url": page_url(base, page - 1, sort=sp, view=vp, src=srcp) if page > 1 else None,
-            "next_url": page_url(base, page + 1, sort=sp, view=vp, src=srcp) if page < pages else None})
+            "q": q, "here": page_url(base, page, q=q or None, sort=sp, view=vp, src=srcp),
+            "post_qs": list_qs(query, sort, view, src), "jump_action": base,
+            "prev_url": page_url(base, page - 1, q=q or None, sort=sp, view=vp, src=srcp) if page > 1 else None,
+            "next_url": page_url(base, page + 1, q=q or None, sort=sp, view=vp, src=srcp) if page < pages else None})
 
     @app.post("/tag/{name}/delete")
     def tag_delete(name: str, block: str = Form(""), next: str = Form("")):

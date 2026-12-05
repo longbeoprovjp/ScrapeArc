@@ -62,6 +62,7 @@ CREATE TABLE IF NOT EXISTS post_media (   -- extra files of a multi-picture post
 CREATE TABLE IF NOT EXISTS deleted_media (   -- single files you removed from a post: never saved again by a scrape
   sha256 TEXT PRIMARY KEY, post_id INTEGER, at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);   -- per-install: name, ...
+CREATE TABLE IF NOT EXISTS file_sizes (sha256 TEXT PRIMARY KEY, bytes INTEGER NOT NULL);   -- for sorting by size
 CREATE TABLE IF NOT EXISTS trash (   -- the Bin: deleted posts, restorable for TRASH_DAYS (their files sit in trash/)
   id INTEGER PRIMARY KEY, post_id INTEGER NOT NULL, deleted TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, data TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_post_tags_tag ON post_tags(tag_id);
@@ -479,6 +480,27 @@ def video_thumb(src: Path, out: Path):
 
 
 
+def note_size(c, base: Path, sha: str, ext: str) -> None:
+    """Remember a stored file's size (files never change, so once is enough)."""
+    f = base / "files" / sha[:2] / f"{sha}.{ext}"
+    if f.exists():
+        c.execute("INSERT OR IGNORE INTO file_sizes VALUES (?, ?)", (sha, f.stat().st_size))
+
+
+def fill_file_sizes(connect, base: Path, log=lambda m: None) -> int:
+    """Sizes for files stored before sizes were kept (once, in the background; small batches)."""
+    with connect() as c:
+        todo = c.execute("""SELECT sha256, ext FROM posts WHERE sha256 NOT IN (SELECT sha256 FROM file_sizes)
+                            UNION SELECT sha256, ext FROM post_media WHERE sha256 NOT IN (SELECT sha256 FROM file_sizes)""").fetchall()
+    for i in range(0, len(todo), 500):
+        with connect() as c:
+            for sha, ext in todo[i:i + 500]:
+                note_size(c, base, sha, ext)
+    if todo:
+        log(f"file sizes: noted {len(todo)} existing file(s)")
+    return len(todo)
+
+
 def _store(path: Path, base: Path):
     """Copy a media file into the store and make its thumbnail. Returns (sha, ext, mime, width, height, existed)."""
     mime = mimetypes.guess_type(path.name)[0] or ""
@@ -519,6 +541,7 @@ def ingest(c, path, tags=(), title="", source="", data=None, posted=None):
     path = Path(path)
     base = Path(data) if data else DATA
     sha, ext, mime, width, height, _ = _store(path, base)
+    note_size(c, base, sha, ext)
     row = c.execute("SELECT id FROM posts WHERE sha256=? UNION ALL SELECT post_id FROM post_media WHERE sha256=? LIMIT 1",
                     (sha, sha)).fetchone()   # also inside multi-file posts (e.g. merged ones)
     if row:
@@ -540,6 +563,7 @@ def add_media(c, post_id: int, path, data=None) -> bool:
     path = Path(path)
     base = Path(data) if data else DATA
     sha, ext, mime, width, height, existed = _store(path, base)
+    note_size(c, base, sha, ext)
     if c.execute("SELECT 1 FROM posts WHERE id=? AND sha256=?", (post_id, sha)).fetchone() or \
        c.execute("SELECT 1 FROM post_media WHERE post_id=? AND sha256=?", (post_id, sha)).fetchone():
         return False
@@ -1079,7 +1103,7 @@ def parse_query(q: str):
     for tok in q.split():
         if tok.startswith("-") and len(tok) > 1:
             exc.append(tok[1:])
-        elif ":" in tok and tok.split(":", 1)[0] in ("type", "title"):
+        elif ":" in tok and tok.split(":", 1)[0] in ("type", "title", "res"):
             k, v = tok.split(":", 1)
             flt[k] = v
         else:
@@ -1087,8 +1111,17 @@ def parse_query(q: str):
     return inc, exc, flt
 
 
+# a post's size = all its files; each size is a primary-key lookup, so sorting 50,000+ posts stays quick
+_POST_BYTES = ("(COALESCE((SELECT bytes FROM file_sizes WHERE sha256=p.sha256), 0) + COALESCE((SELECT SUM(fs.bytes) FROM"
+               " post_media m JOIN file_sizes fs ON fs.sha256=m.sha256 WHERE m.post_id=p.id), 0))")
 SORTS = {"new": "COALESCE(p.posted, p.created) DESC, p.id DESC",
-         "old": "COALESCE(p.posted, p.created) ASC, p.id ASC"}
+         "old": "COALESCE(p.posted, p.created) ASC, p.id ASC",
+         "big": f"{_POST_BYTES} DESC, p.id DESC",
+         "small": f"{_POST_BYTES} ASC, p.id ASC"}
+SORT_LABELS = {"new": "Newest first", "old": "Oldest first", "big": "Biggest files first", "small": "Smallest files first"}
+# res:<band> in a search: by the shorter side of the post's first picture or video, the same bands as on Stats
+RES_BANDS = {"480p": ("up to 480p", 1, 480), "720p": ("720p", 481, 720), "1080p": ("1080p", 721, 1080),
+             "1440p": ("1440p", 1081, 1440), "4k": ("4K", 1441, 2160), "8k": ("above 4K", 2161, 10 ** 6)}
 
 
 def _like(text: str) -> str:
@@ -1126,6 +1159,10 @@ def _filters(c, q: str, view: str = "all", src: str = "all"):
     if flt.get("type") in ("image", "video"):
         where.append("p.mime LIKE ?")
         args.append(flt["type"] + "/%")
+    if flt.get("res", "").lower() in RES_BANDS:
+        _, lo, hi = RES_BANDS[flt["res"].lower()]
+        where.append("MIN(p.width, p.height) BETWEEN ? AND ?")
+        args += [lo, hi]
     if flt.get("title"):
         where.append("p.title LIKE ?")
         args.append(f"%{flt['title']}%")
