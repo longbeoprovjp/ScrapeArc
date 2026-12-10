@@ -1,7 +1,7 @@
 # ScrapeArc
 
 [![tests](https://github.com/longbeoprovjp/ScrapeArc/actions/workflows/tests.yml/badge.svg)](https://github.com/longbeoprovjp/ScrapeArc/actions/workflows/tests.yml)
-[![image](https://github.com/longbeoprovjp/ScrapeArc/actions/workflows/image.yml/badge.svg)](https://github.com/longbeoprovjp/ScrapeArc/pkgs/container/scrapearc)
+[![release](https://github.com/longbeoprovjp/ScrapeArc/actions/workflows/release.yml/badge.svg)](https://github.com/longbeoprovjp/ScrapeArc/pkgs/container/scrapearc)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A self-hosted photo and video archive with a scraper built in. Point it at a website's listing page, choose

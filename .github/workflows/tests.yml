@@ -1,8 +1,9 @@
 name: tests
 on:
   push:
-    branches: [main]
+    branches: [main]   # version tags run these through release.yml instead
   pull_request:
+  workflow_call:       # release.yml runs the tests before publishing
 permissions:
   contents: read
 jobs:
