@@ -6,6 +6,8 @@
   pages), and **sorting by file size** (biggest or smallest first). File sizes are noted once per file in the
   background after an update.
 - For developers: the pages moved out of `web.create_app` into `minibooru/routes/`, one module per topic.
+- For developers: `core.py` became the `minibooru/core/` package, one module per topic (tags, files, Bin,
+  duplicates, branding, search...); `core.<name>` works as before.
 - **Tag one by one**: untagged posts one at a time; Enter saves and shows the next, with tag suggestions, same tags
   as last time (↑) and recently used tags.
 - **Failing auto rescans are reported**: after 3 failed runs in a row over a day (site down, or nothing found on the

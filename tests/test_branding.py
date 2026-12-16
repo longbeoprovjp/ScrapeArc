@@ -80,7 +80,8 @@ def test_password_login_comes_before_setup(tmp_path, monkeypatch):
 
 def test_no_personal_icon_in_the_code():
     from pathlib import Path
-    static = Path(core.__file__).parent / "static"
+    import minibooru
+    static = Path(minibooru.__file__).parent / "static"
     assert sorted(p.name for p in static.iterdir() if p.is_file()) == sorted(core.ICON_FILES)
     assert not (static / "default-bg").exists()                  # no bundled background pictures either
 

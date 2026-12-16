@@ -2,8 +2,11 @@
 
 [← Back to the README](../README.md)
 
-The app (package name `minibooru`) is a small tag-based media site: FastAPI + SQLite + Jinja. Read `core.py` top to
-bottom to learn the data model; `scraper.py` is the site-agnostic scraper, `similar.py` the duplicate detection,
+The app (package name `minibooru`) is a small tag-based media site: FastAPI + SQLite + Jinja. The data model is the
+`core/` package, one module per topic, each importing only the ones before it: `base` (the data folder: `base_dir()`
+reads `core.DATA` when called, so setting it works), `settings`, `tagtypes`, `tags`, `db` (schema, migrations,
+`connect`), `files` (storing by content hash, `ingest`), `trash` (the Bin), `dups`, `branding`, `search`. Its
+`__init__.py` re-exports every name, so code keeps using `core.<name>`. `scraper.py` is the site-agnostic scraper, `similar.py` the duplicate detection,
 `clip.py` the bookmark saving. `web.py` builds the app (sign-in, security headers, templates); the pages live in
 `routes/`, one module per topic (`gallery.py`, `tags.py`, `scrape.py`, ...), each with a `register(app, ctx)` that
 `web.create_app` calls in order. `ctx` carries what the pages share: the templates, the app's name and icon, running jobs.
