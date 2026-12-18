@@ -1,4 +1,5 @@
 """Helpers for the web routes: login sessions, page links and search URLs, sizes, watch rows."""
+import hashlib
 import hmac
 import os
 import secrets
@@ -15,13 +16,74 @@ PLACEHOLDER_PASSWORDS = ("change-me-to-something-long", "change-me")
 _fails: list[float] = []     # recent failed logins (global: behind Docker every client looks like the same IP)
 
 
+MIN_PASSWORD = 8
+_HASH_ROUNDS = 600_000
+_auth: dict = {"hash": None}   # the password chosen in the app (a salted hash), loaded by load_password()
+
+
+def env_password() -> str | None:
+    """A password from MINIBOORU_PASSWORD (the settings file) always wins over one chosen in the app."""
+    return os.environ.get("MINIBOORU_PASSWORD") or None
+
+
+def load_password() -> None:
+    with core.connect() as c:
+        _auth["hash"] = core.get_setting(c, "password_hash")
+
+
+def password_on() -> bool:
+    return bool(env_password() or _auth["hash"])
+
+
+def password_from_env() -> bool:
+    return bool(env_password())
+
+
+def _hash(pw: str, salt: bytes, rounds: int = _HASH_ROUNDS) -> str:
+    return hashlib.pbkdf2_hmac("sha256", pw.encode(), salt, rounds).hex()
+
+
+def check_password(pw: str) -> bool:
+    env = env_password()
+    if env:
+        return secrets.compare_digest(pw.encode(), env.encode())
+    stored = _auth["hash"]
+    if not stored:
+        return False
+    try:
+        _, rounds, salt, digest = stored.split("$")
+        return hmac.compare_digest(_hash(pw, bytes.fromhex(salt), int(rounds)), digest)
+    except ValueError:
+        return False
+
+
+def password_problem(pw: str, again: str) -> str:
+    """Why this new password can't be used, or "" when it's fine."""
+    if len(pw) < MIN_PASSWORD:
+        return f"Use at least {MIN_PASSWORD} characters."
+    if pw != again:
+        return "The two passwords differ."
+    if pw.strip() in PLACEHOLDER_PASSWORDS:
+        return "Pick your own password, not the example one."
+    return ""
+
+
+def set_password(pw: str) -> None:
+    """Store a salted hash of the password; everyone else is logged out (the session key depends on it)."""
+    salt = secrets.token_bytes(16)
+    value = f"pbkdf2_sha256${_HASH_ROUNDS}${salt.hex()}${_hash(pw, salt)}"
+    with core.connect() as c:
+        core.set_setting(c, "password_hash", value)
+    _auth["hash"] = value
+
+
 def _session_key() -> bytes:
     """Random secret kept in the data folder, mixed with the password so changing the password logs everyone out."""
     f = core.DATA / ".session_key"
     if not f.exists():
         f.write_bytes(secrets.token_bytes(32))
         f.chmod(0o600)
-    return hmac.new(f.read_bytes(), os.environ.get("MINIBOORU_PASSWORD", "").encode(), "sha256").digest()
+    return hmac.new(f.read_bytes(), (env_password() or _auth["hash"] or "").encode(), "sha256").digest()
 
 
 def make_session() -> str:

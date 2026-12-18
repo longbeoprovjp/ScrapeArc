@@ -1,9 +1,17 @@
 {% extends "base.html" %}{% block title %}Welcome · {{ brand.name }}{% endblock %}{% block body %}
 <div style="max-width:480px;margin:6vh auto 0">
 <h2>Welcome! Let's set things up</h2>
-<p class="mut">Pick a name for this archive and, if you like, an icon and the kinds of tags you'll use. The name and icon show in the header and the browser tab; change them any time under 🎨 Customize.</p>
+<p class="mut">{% if ask_password %}Choose the password you'll log in with, then pick a name for this archive and, if you like,{% else %}Pick a name for this archive and, if you like,{% endif %} an icon and the kinds of tags you'll use. The name and icon show in the header and the browser tab; change them any time under 🎨 Customize.</p>
 <form method="post" action="/setup" enctype="multipart/form-data" class="panel" style="background:var(--card);padding:16px;border-radius:var(--radius);box-shadow:var(--shadow)">
 <input type="hidden" name="next" value="{{ next }}">
+{% if error %}<p class="err" role="alert" style="color:#e5484d;margin:0 0 8px">{{ error }}</p>{% endif %}
+{% if ask_password %}
+<label class="mut" for="pw">Password (at least {{ min_password }} characters). There's no user name: this password is all you need to log in, on every device.</label>
+<div class="row"><input id="pw" type="password" name="new_password" minlength="{{ min_password }}" autocomplete="new-password" required autofocus style="flex:1"></div>
+<label class="mut" for="pw2">Same password again</label>
+<div class="row"><input id="pw2" type="password" name="again" minlength="{{ min_password }}" autocomplete="new-password" required style="flex:1"></div>
+<p class="mut" style="margin:0 0 8px">Save it in your password manager. You can change it later under 🎨 Customize → 🔑 Password.</p>
+{% endif %}
 <label class="mut" for="nm">Name</label>
 <div class="row"><input id="nm" name="name" value="{{ default_name }}" maxlength="40" required style="flex:1"></div>
 <label class="mut" for="ic">Icon (optional; a square picture works best)</label>

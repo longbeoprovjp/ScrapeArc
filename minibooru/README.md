@@ -12,7 +12,7 @@ reads `core.DATA` when called, so setting it works), `settings`, `tagtypes`, `ta
 `web.create_app` calls in order. `ctx` carries what the pages share: the templates, the app's name and icon, running jobs.
 
     pip install -r requirements-mini.txt
-    MINIBOORU_PASSWORD=secret python -m minibooru serve --host 0.0.0.0 --port 8090   # LAN; omit password = open
+    MINIBOORU_PASSWORD=secret python -m minibooru serve --host 0.0.0.0 --port 8090   # LAN; without it, the first visit asks for one
     python -m minibooru import folder ~/Pictures/birds --category species
     python -m minibooru import gallerydl URL --title-field title --tag-field user:source --keyword robin --limit 20
     MINIBOORU_DATA=/path/to/store ...   # default ./data/minibooru

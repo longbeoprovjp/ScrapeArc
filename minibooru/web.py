@@ -15,7 +15,7 @@ from fastapi.templating import Jinja2Templates
 
 from . import core, scraper, similar, themes, watcher
 from .routes import account, branding, clipping, dups, gallery, scrape, stats, tags, trash, upload
-from .routes.helpers import PLACEHOLDER_PASSWORDS, _fails, valid_session
+from .routes.helpers import PLACEHOLDER_PASSWORDS, _fails, load_password, password_on, valid_session
 
 
 LOCKED_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -70,6 +70,8 @@ def create_app(scheduler: bool = False) -> FastAPI:
 
     if password and password.strip() in PLACEHOLDER_PASSWORDS:
         raise SystemExit("MINIBOORU_PASSWORD is still the example value: set your own password (in docker-compose.yml, or .env.minibooru if you build from source)")
+
+    load_password()                       # or one chosen on the first-run page (stored as a salted hash)
 
     jobs: dict[str, dict] = {}
 
@@ -131,7 +133,7 @@ def create_app(scheduler: bool = False) -> FastAPI:
                 return PlainTextResponse("Wrong upload key: copy it again from the Shortcut page.", status_code=401)
             request.state.key_upload = True
             return await call_next(request)
-        if password and not public and not valid_session(request.cookies.get("mb_session")):
+        if password_on() and not public and not valid_session(request.cookies.get("mb_session")):
             if request.method == "GET":
                 dest = request.url.path + ("?" + request.url.query if request.url.query else "")
                 return RedirectResponse("/login?" + urlencode({"next": dest}), 303)
@@ -159,7 +161,7 @@ def create_app(scheduler: bool = False) -> FastAPI:
 
     tpl = Jinja2Templates(directory=Path(__file__).parent / "templates")
 
-    tpl.env.globals["auth_on"] = bool(password)
+    tpl.env.globals["auth_on"] = password_on
 
     tpl.env.filters["duration"] = scraper.fmt_duration
 
@@ -195,7 +197,7 @@ def create_app(scheduler: bool = False) -> FastAPI:
 
     app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")   # app icons
 
-    ctx = SimpleNamespace(tpl=tpl, brand=brand, refresh_brand=refresh_brand, password=password, jobs=jobs,
+    ctx = SimpleNamespace(tpl=tpl, brand=brand, refresh_brand=refresh_brand, jobs=jobs,
                           scheduler=scheduler, disk_cache={}, low_space=low_space)
     for group in (account, branding, clipping, gallery, trash, upload, stats, tags, dups, scrape):
         group.register(app, ctx)

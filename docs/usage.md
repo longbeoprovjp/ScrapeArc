@@ -6,7 +6,8 @@
 
 ## First visit
 
-Log in with user `admin` and the password from `.env.minibooru`. The first time, the app asks for a **name** (default
+The first time, the app asks you to **choose your password** (unless `MINIBOORU_PASSWORD` is set in the settings
+file; then log in with that one), a **name** (default
 "ScrapeArc"), an optional **icon**, and optional **tag types** (see below). The name and icon show in the header
 and the browser tab, and you can change them later in **Customize**. A new install starts with a plain dark blue
 screen; add a background picture in Customize if you like.

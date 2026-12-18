@@ -32,8 +32,14 @@ def main():
         from .web import create_app
         import os
         if not os.environ.get("MINIBOORU_PASSWORD") and args.host not in ("127.0.0.1", "localhost", "::1"):
-            print(f"WARNING: no MINIBOORU_PASSWORD set and listening on {args.host}: anyone who can reach this "
-                  "address can see and change everything. Set a password.", flush=True)
+            try:
+                with core.connect() as c:
+                    chosen = core.get_setting(c, "password_hash")
+            except Exception:
+                chosen = "unknown"            # data folder still locked: it says so on the page
+            if not chosen:
+                print(f"NOTE: no password yet and listening on {args.host}: open the app now and choose one on the "
+                      "first page (or under Customize → Password). Until then, anyone who can reach it can.", flush=True)
         uvicorn.run(create_app(scheduler=True), host=args.host, port=args.port)
     elif args.cmd == "brand":
         from pathlib import Path

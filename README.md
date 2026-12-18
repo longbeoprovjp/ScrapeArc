@@ -47,11 +47,10 @@ Raspberry Pi 4/5 (arm64).
 ```
 mkdir scrapearc && cd scrapearc && mkdir data
 curl -O https://raw.githubusercontent.com/longbeoprovjp/ScrapeArc/main/docker-compose.yml
-nano docker-compose.yml        # set MINIBOORU_PASSWORD (the app won't start with the example one)
 docker compose up -d
 ```
 
-Open `http://<this-machine>:8090`, log in with user `admin` and your password, and pick a name and icon.
+Open `http://<this-machine>:8090`. The first visit asks you to **choose your password**, a name and an icon.
 Update later with `docker compose pull && docker compose up -d`.
 
 To build from the source code instead, see [Installing with Docker](docs/install.md). Without Docker (for

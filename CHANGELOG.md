@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Choose your password on the first visit**: a new install asks for it on the welcome page (with the name
+  and icon), stored as a salted hash; change it later under Customize → 🔑 Password. `MINIBOORU_PASSWORD` in the
+  settings file is now optional and still wins when set. The quick-start compose file needs no editing.
 - **Resolution filter**: `res:480p` … `res:8k` in the search, or the dropdown next to the sort (also on tag
   pages), and **sorting by file size** (biggest or smallest first). File sizes are noted once per file in the
   background after an update.

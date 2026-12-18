@@ -7,8 +7,11 @@ is not built to face the open internet.
 
 ## What you should do
 
-1. **Set a long `MINIBOORU_PASSWORD`.** Without a password there is no login at all: the app warns about this when it
-   listens beyond the local machine. It refuses to start with the example password.
+1. **Choose a long password on the first visit, right after starting a new install.** Until one is chosen, whoever
+   opens the page first picks it, so don't leave a new install reachable and unconfigured. The password is stored
+   as a salted PBKDF2 hash in the database, never as plain text; change it under Customize → 🔑 Password (needs the
+   current one). Or set `MINIBOORU_PASSWORD` in the settings file: it then wins and the app refuses the example value.
+   Older installs set up before this, with no password at all, stay open until you set one there.
 2. **Don't port-forward it to the internet.** Use Tailscale (see [remote-access.md](remote-access.md)) to reach it from
    outside. Don't use Tailscale Funnel.
 3. **Use HTTPS when you're away from home.** Plain `http://` sends the password unencrypted. That's acceptable inside
@@ -20,7 +23,7 @@ is not built to face the open internet.
 
 | Area | What the app does |
 |---|---|
-| Login | One password (user `admin`), compared in constant time. After 5 wrong attempts in 5 minutes, logins are refused for a while. |
+| Login | One password, compared in constant time (a salted PBKDF2-SHA256 hash when chosen in the app). After 5 wrong attempts in 5 minutes, logins are refused for a while. |
 | Sessions | An HMAC-signed cookie (`HttpOnly`, `SameSite=Lax`) that lasts 30 days. The key is random per install and mixed with the password, so changing the password logs every device out. |
 | Every page and file | Requires login, except the login page, the app icon and the static files. |
 | Forged requests from other sites (CSRF) | POST requests from another origin are refused, and the cookie isn't sent on cross-site requests. |

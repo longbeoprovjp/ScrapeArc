@@ -1,6 +1,6 @@
-# ScrapeArc: the quick way. Put this file in an empty folder, change the two lines marked EDIT, then run
+# ScrapeArc: the quick way. Put this file in an empty folder, make a data folder next to it (mkdir data), then run
 #   docker compose up -d
-# and open http://<this-machine>:8090 (user "admin"). Updates: docker compose pull && docker compose up -d
+# and open http://<this-machine>:8090: the first visit asks you to choose your password. Updates: docker compose pull && docker compose up -d
 # (To build from the source code instead, see docker-compose.minibooru.yml and docs/install.md.)
 services:
   scrapearc:
@@ -9,7 +9,7 @@ services:
     restart: unless-stopped
     user: "1000:1000"                     # `id -u`:`id -g` of the user who should own the files in ./data
     environment:
-      MINIBOORU_PASSWORD: change-me-to-something-long   # EDIT: your login password (the app won't start with this one)
+      # MINIBOORU_PASSWORD: ...           # optional: a password here wins over the one chosen in the app
       MINIBOORU_SLEEP: "2"                # seconds between scraper requests; please don't go lower
       TZ: UTC
     ports:

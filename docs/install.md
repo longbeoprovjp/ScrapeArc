@@ -38,10 +38,10 @@ Log out and back in (the group change only applies to new logins). Then check th
 ```
 mkdir -p ~/scrapearc/data && cd ~/scrapearc
 curl -O https://raw.githubusercontent.com/longbeoprovjp/ScrapeArc/main/docker-compose.yml
-nano docker-compose.yml        # set MINIBOORU_PASSWORD; change ./data or the user id if you like
+nano docker-compose.yml        # optional: change ./data or the user id
 docker compose up -d
 ```
-Open `http://<this-machine>:8090` and log in as `admin`. That's all: skip to [step 5](#5-day-to-day). Update later
+Open `http://<this-machine>:8090` and choose your password on the first page. That's all: skip to [step 5](#5-day-to-day). Update later
 with `docker compose pull && docker compose up -d`.
 The settings table below explains the same options; in this file they are written directly under `environment:`,
 `ports:` and `volumes:`.
@@ -63,7 +63,7 @@ nano .env.minibooru
 
 | Setting | What to put |
 |---|---|
-| `MINIBOORU_PASSWORD` | A long password. The app refuses to start with the example value. |
+| `MINIBOORU_PASSWORD` | Optional. Leave it out to choose the password on the first visit (and change it later under Customize → Password). Set here, it wins and can only be changed here; the app refuses to start with the example value. |
 | `PUID` / `PGID` | The output of `id -u` and `id -g` |
 | `MINIBOORU_DATA_DIR` | The folder you made above, as an absolute path. **It must start with `/`**: without it, Docker reads it as a volume name and fails with `refers to undefined volume`. |
 | `BIND_ADDR` | `0.0.0.0` for your whole home network, `127.0.0.1` if only Tailscale (see [remote access](remote-access.md)) should reach it |
@@ -81,7 +81,7 @@ make up          # docker compose -f docker-compose.minibooru.yml --env-file .en
 make status      # STATUS should become "healthy"
 make logs
 ```
-Open `http://<server-ip>:8090`, log in as `admin` with your password, then choose the app's name and icon. You can
+Open `http://<server-ip>:8090`. The first page asks you to choose your password (unless it's in `.env.minibooru`), the app's name and icon. You can
 change both later in **Customize**.
 
 Because of `restart: unless-stopped` and `systemctl enable docker`, the app comes back by itself after a reboot.
