@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Phones**: while you select posts, the buttons (Edit tags, Merge, Delete) stay in a bar at the bottom of the screen.
+
 ## 1.3.0 (2026-12-19)
 
 - **A sidebar on computers**: filters, saved searches and every page in one list on the left, which can shrink to

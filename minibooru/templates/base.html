@@ -201,6 +201,16 @@ background:var(--card);color:var(--fg);border:1px solid var(--line);border-radiu
 #tagsug li,.tagsug li{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:14px}
 #tagsug li.on,#tagsug li:hover,.tagsug li.on,.tagsug li:hover{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 #tagsug .dot,.tagsug .dot{width:9px;height:9px;border-radius:50%;flex:none}#tagsug .n,.tagsug .n{margin-left:auto;color:var(--mut);font-size:12.5px}
+/* phones, while selecting posts: the buttons sit in a bar at the bottom of the screen, in reach however far you scroll */
+@media (max-width:600px){
+ .gtool.selecting{padding-bottom:57px}   /* the bar's old place, so the pictures don't jump */
+ .gtool.selecting .toolbar{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;gap:8px 6px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 18px #0005}
+ .gtool.selecting .toolbar button{padding:9px 10px;font-size:13px;white-space:nowrap}
+ .gtool.selecting #sel-count{order:-1;margin-right:auto;font-size:13px}
+ .gtool.selecting .sp{flex:0 0 100%;height:0}
+ .gtool.selecting .sp~button{flex:1 1 auto}
+ .gtool.selecting~form .grid{margin-bottom:120px}
+}
 /* ---- computers: sidebar on the left, one toolbar row above the pictures (phones and small windows: unchanged) ---- */
 .side,.side-btn,.vsel{display:none}
 @media (min-width:900px) and (min-height:500px){
