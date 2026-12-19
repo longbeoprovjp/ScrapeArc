@@ -3,6 +3,7 @@
 <nav class="fchips" aria-label="Filter">{% for k, label in views.items() %}<a class="fchip{{ ' on' if view == k }}" href="{{ furl(k) }}"{% if view == k %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 <form class="fsel" method="get" action="{{ sort_action }}">
 {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}<input type="hidden" name="view" value="{{ view }}">
+<select class="vsel" aria-label="Filter" title="Filter these posts" onchange="this.form.view.value=this.value;this.form.submit()">{% for k, label in views.items() %}<option value="{{ k }}" {{ 'selected' if view == k }}>{{ label }}</option>{% endfor %}</select>
 {% if sources %}<select name="src" aria-label="Show" onchange="this.form.submit()">{% for k, label in sources.items() %}<option value="{{ k }}" {{ 'selected' if src == k }}>{{ label }}</option>{% endfor %}</select>{% endif %}
 {% set rs = namespace(cur='') %}{% for w in (q or '').split() %}{% if w.lower().startswith('res:') %}{% set rs.cur = w[4:].lower() %}{% endif %}{% endfor %}
 <select aria-label="Resolution" title="By the shorter side of the post's (first) picture or video. Adds res:… to the search" onchange="mbRes(this)"><option value="">Resolution</option>{% for k, label in res_bands.items() %}<option value="{{ k }}" {{ 'selected' if rs.cur == k }}>{{ label }}</option>{% endfor %}</select>

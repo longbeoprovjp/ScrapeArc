@@ -181,6 +181,14 @@ def create_app(scheduler: bool = False) -> FastAPI:
 
     tpl.env.globals["failing_watches"] = failing
 
+    def saved_searches():
+        with core.connect() as c:
+            return core.saved_searches(c)
+
+    tpl.env.globals["saved_searches"] = saved_searches      # the sidebar (_side.html)
+    tpl.env.globals["search_link"] = core.search_link
+    tpl.env.globals["side_views"] = core.VIEWS
+
     @app.exception_handler(HTTPException)
     async def friendly_errors(request: Request, exc: HTTPException):
         if request.method == "GET" and exc.status_code == 404 and request.url.path.startswith(("/files/", "/thumbs/")):

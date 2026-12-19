@@ -1,0 +1,18 @@
+{# Above the pictures: count, filters and selection buttons. One row on computers; on phones three rows as before. #}
+<div class="gtool" id="gtool">
+{% if upload_button %}<div class="gbar"><span class="gcount">{{ total }} post{{ '' if total == 1 else 's' }}{% if q %} <span class="mut">for “{{ q }}”</span>{% endif %}</span><button type="button" id="up-open">＋ Upload</button></div>
+{% endif %}{% include "_sort.html" %}
+<div class="toolbar">
+<button type="button" class="ghost nosel" id="sel-on">☑ Select posts</button>
+<button type="button" class="ghost sel-only" id="sel-page">Select all on page</button>
+<button type="button" class="ghost sel-only" id="sel-none">Clear</button>
+<button type="button" class="ghost sel-only" id="sel-off">Cancel</button>
+<span class="sp"></span>
+<span class="gridpick gp-desk nosel" data-k="colsd" title="Posts per row on this computer"><span class="mut">Per row</span><button type="button" data-v="">Auto</button><button type="button" data-v="4">4</button><button type="button" data-v="6">6</button><button type="button" data-v="8">8</button></span>
+<span class="gridpick gp-phone nosel" data-k="colsm" title="Posts per row on this phone"><span class="mut">Per row</span><button type="button" data-v="">Auto</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="4">4</button></span>
+<span class="mut sel-only" id="sel-count">0 selected</span>
+<button type="button" class="ghost sel-only" id="sel-tags" disabled title="Add or remove tags on all the selected posts">🏷 Edit tags</button>
+<button form="bulk" class="sel-only" id="sel-merge" formaction="/posts/bulk-merge" disabled title="Put the selected posts together as one post, with all their files and tags">⧉ Merge into one</button>
+<button form="bulk" class="danger sel-only" id="sel-del" disabled>🗑 Delete selected</button>
+</div>
+</div>

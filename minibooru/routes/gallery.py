@@ -27,6 +27,21 @@ def register(app, ctx):
             "prev_url": page_url("/", page - 1, **keep) if page > 1 else None,
             "next_url": page_url("/", page + 1, **keep) if page < pages else None})
 
+    @app.post("/searches/save")
+    def search_save(name: str = Form(...), url: str = Form(...)):
+        with core.connect() as c:
+            try:
+                core.save_search(c, name, url)
+            except ValueError as e:
+                raise HTTPException(400, str(e))
+        return RedirectResponse(safe_next(url), 303)
+
+    @app.post("/searches/delete")
+    def search_delete(url: str = Form(...), next: str = Form("/")):
+        with core.connect() as c:
+            core.delete_search(c, url)
+        return RedirectResponse(safe_next(next), 303)
+
     @app.get("/post/{pid}")
     def post(request: Request, pid: int, q: str = "", sort: str = "new", view: str = "all", src: str = "all"):
         sort = sort if sort in core.SORTS else "new"

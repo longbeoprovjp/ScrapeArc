@@ -183,7 +183,7 @@ def test_dup_buttons_and_backfill(env, monkeypatch):
         a, _ = core.ingest(c, scene(env / "w.png", 3), ["site_tag"])
         b, _ = core.ingest(c, scene(env / "p.jpg", 3, size=(320, 240), fmt="JPEG", quality=50), ["mine"])
     cl = TestClient(create_app())
-    assert "Possible duplicate" in cl.get(f"/post/{b}").text and "dup</span>" in cl.get("/").text
+    assert "⚠ Possible duplicate" in cl.get(f"/post/{b}").text and "dup</span>" in cl.get("/").text
     cl.post(f"/post/{b}/dup/{a}/merge", follow_redirects=False)
     with core.connect() as c:
         assert c.execute("SELECT id FROM posts").fetchall()[0][0] == a
@@ -198,7 +198,7 @@ def test_dup_buttons_and_backfill(env, monkeypatch):
         assert c.execute("SELECT COUNT(*) FROM dup_flags").fetchone()[0] == 1
         c.execute("UPDATE dup_flags SET status='dismissed'")
     cl.post("/post/1/dup/2/dismiss")
-    assert "Possible duplicate" not in cl.get("/post/1").text
+    assert "⚠ Possible duplicate" not in cl.get("/post/1").text
 
 
 def test_file_count_in_search(env):

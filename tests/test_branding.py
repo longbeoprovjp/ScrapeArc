@@ -87,7 +87,10 @@ def test_no_personal_icon_in_the_code():
     from pathlib import Path
     import minibooru
     static = Path(minibooru.__file__).parent / "static"
-    assert sorted(p.name for p in static.iterdir() if p.is_file()) == sorted(core.ICON_FILES)
+    files = [p for p in static.rglob("*") if p.is_file()]
+    code = {".js", ".css"}                                        # the tour, and driver.js with its licence
+    assert sorted(p.name for p in files if p.suffix not in code and "vendor" not in p.parts) == sorted(core.ICON_FILES)
+    assert {p.name for p in files if "vendor" in p.parts} == {"driver.js", "driver.css", "LICENSE", "VERSION"}
     assert not (static / "default-bg").exists()                  # no bundled background pictures either
 
 

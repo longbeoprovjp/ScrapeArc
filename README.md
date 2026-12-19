@@ -99,6 +99,7 @@ The authors don't endorse any particular site and aren't responsible for how the
 ## Credits
 
 - Built with FastAPI, SQLite, Pillow, httpx and Beautiful Soup.
+- The tour uses [driver.js](https://github.com/kamranahmedse/driver.js) (MIT), bundled in `minibooru/static/vendor`.
 
 ## License
 

@@ -12,6 +12,23 @@ file; then log in with that one), a **name** (default
 and the browser tab, and you can change them later in **Customize**. A new install starts with a plain dark blue
 screen; add a background picture in Customize if you like.
 
+## The quick tour
+
+The first time you open the gallery in a browser, a small card offers a one-minute tour. Say **No thanks** and it won't
+ask again in that browser. **Take the tour** in the menu starts it whenever you like.
+
+![The tour](screenshots/tour.jpg)
+
+## The sidebar (computers)
+
+On a computer, the left side lists the filters (all posts, videos, favorites, duplicates ...), your saved searches, and
+the other pages. The ☰ button at the top makes it narrow (icons only); each browser remembers that. Phones and small
+windows keep the ☰ menu at the top right instead.
+
+**Saved searches:** search for something, then type a name under **Saved searches** and press **Save**. It keeps the
+search together with the filter and sort you picked, and every computer you use shows it. Hover over one and press ✕
+to remove it; your posts are kept.
+
 ## The gallery (front page)
 
 - **Search** with tags separated by spaces. All of them must match.
@@ -21,7 +38,7 @@ screen; add a background picture in Customize if you like.
   - A word that isn't a tag is looked for in titles instead (and `-word` hides titles containing it), so `lake`
     finds "Sunset over the lake" even without a *lake* tag.
   - Example: `tag1 tag2 -tag3 type:video`
-- **Filter buttons** under the post count: all posts, videos, images, favorites (all, videos or pictures only),
+- **Filters** (in the sidebar and above the pictures; on a phone, the row of buttons under the post count): all posts, videos, images, favorites (all, videos or pictures only),
   possible duplicates, and posts saved with the bookmark. On a phone, swipe the row sideways.
 - **Everything / Uploads / Not uploads** narrows it to your own uploads or to scraped posts.
 - **Newest / Oldest first** sorts by the date the post was made on the original site (the import time if the site

@@ -4,7 +4,7 @@
 {% set bgv = bg_versions() %}<style id="bgcss">/* backgrounds are stored on the server: one for desktops, one for phones (narrow screens) */
 :root{--bgimg:{% if bgv.desktop %}url("/background/desktop?v={{ bgv.desktop }}"){% else %}none{% endif %}}
 @media (max-width:760px){:root{--bgimg:{% if bgv.mobile %}url("/background/mobile?v={{ bgv.mobile }}"){% else %}none{% endif %}}}</style>
-<script>const MBK={{ brand.theme_key|tojson }};</script><script>if(navigator.standalone)document.documentElement.classList.add("standalone")</script><script>/* the home-screen app opens where you left it: the last post or list viewed on this device */
+<script>const MBK={{ brand.theme_key|tojson }};</script><script>if(navigator.standalone)document.documentElement.classList.add("standalone");try{if(localStorage.getItem("mb-side")==="min")document.documentElement.classList.add("side-min")}catch(e){}</script><script>/* the home-screen app opens where you left it: the last post or list viewed on this device */
 try{const fresh=!sessionStorage.getItem("mb-open");sessionStorage.setItem("mb-open","1");
 const app=navigator.standalone||matchMedia("(display-mode: standalone)").matches,last=JSON.parse(localStorage.getItem("mb-last")||"null");
 if(fresh&&app&&location.pathname==="/"&&!location.search&&last&&last.url&&last.url!=="/"&&last.url.charAt(0)==="/"&&last.url.charAt(1)!=="/")location.replace(last.url)}catch(e){}</script><script>/* apply saved colors before first paint (no flash). Stored per browser in localStorage; the background image is not. */
@@ -201,10 +201,46 @@ background:var(--card);color:var(--fg);border:1px solid var(--line);border-radiu
 #tagsug li,.tagsug li{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:14px}
 #tagsug li.on,#tagsug li:hover,.tagsug li.on,.tagsug li:hover{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 #tagsug .dot,.tagsug .dot{width:9px;height:9px;border-radius:50%;flex:none}#tagsug .n,.tagsug .n{margin-left:auto;color:var(--mut);font-size:12.5px}
-</style></head><body>
-<header{% if q %} class="search-open"{% endif %}><span class="appnav"><button type="button" onclick="mbBack()" title="Back" aria-label="Back">‹</button><button type="button" onclick="location.reload()" title="Reload" aria-label="Reload">↻</button></span><a class="brand" href="/"><img src="/brand/icon-128.png?v={{ brand.icon_v }}" alt=""><span>{{ brand.name }}</span></a><form class="hsearch" action="/" method="get" role="search"><input name="q" autocomplete="off" aria-autocomplete="list" aria-controls="tagsug" value="{{ q|default('') }}" placeholder="Search tags…  e.g. flower -night type:video"><button>Search</button><ul id="tagsug" role="listbox" hidden></ul></form>
+/* ---- computers: sidebar on the left, one toolbar row above the pictures (phones and small windows: unchanged) ---- */
+.side,.side-btn,.vsel{display:none}
+@media (min-width:900px) and (min-height:500px){
+ body.has-side{--sw:224px;padding-left:var(--sw)}html.side-min body.has-side{--sw:60px}
+ .has-side header{margin-left:calc(-1*var(--sw));flex-wrap:nowrap;height:calc(58px + env(safe-area-inset-top));padding-left:12px}
+ .has-side .side-btn{display:inline-flex}.has-side header nav{display:none}
+ .has-side header form.hsearch{max-width:680px;margin:0 auto}
+ .has-side .side{display:block;position:fixed;left:0;top:calc(58px + env(safe-area-inset-top));bottom:0;width:var(--sw);overflow:hidden auto;padding:6px 10px 20px;background:var(--card);border-right:1px solid var(--line);scrollbar-width:thin;z-index:10}
+ .side h4{margin:14px 10px 4px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);white-space:nowrap;text-shadow:none}
+ .side form{margin:0}
+ .side .sg>a,.side .sg>button,.side .sg>form>button,.side .sv>a{display:flex;align-items:center;gap:11px;width:100%;padding:7px 10px;border:0;border-radius:8px;background:none;color:var(--fg);font-size:14px;font-weight:500;line-height:1.4;text-align:left}
+ .side a span,.side button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .side .sg>a:hover,.side .sg>button:hover,.side .sg>form>button:hover,.side .sv>a:hover{background:color-mix(in srgb,var(--fg) 7%,transparent);text-decoration:none;filter:none}
+ .side a:focus-visible,.side button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+ .side a.on{background:color-mix(in srgb,var(--acc) 15%,var(--card));font-weight:650}.side a.on svg{color:var(--acc)}
+ .side svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .side .sv{position:relative}.side .sv>form{position:absolute;right:4px;top:4px}.side .sv>a{padding-right:34px}
+ .side .sv>form button{background:none;color:var(--mut);border:0;padding:3px 7px;font-size:12px;opacity:0}
+ .side .sv:hover>form button,.side .sv>form button:focus-visible{opacity:1}
+ .side .svhint{margin:2px 10px;font-size:13px;line-height:1.4;color:var(--mut);text-shadow:none}html.side-min .side .svhint{display:none}
+ .side .svnew{display:flex;gap:6px;padding:4px 4px 0}.side .svnew input{min-width:0;flex:1;padding:5px 9px;font-size:13px}.side .svnew button{padding:5px 11px;font-size:13px}
+ html.side-min .side h4{height:1px;margin:9px 6px;overflow:hidden;background:var(--line);color:transparent}
+ html.side-min .side span,html.side-min .side .svnew,html.side-min .side .sv>form{display:none}
+ html.side-min .side .sv>a{padding-right:10px}
+ .has-side main{max-width:1500px;padding-top:16px}
+ .gtool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+ .gtool .gbar,.gtool .fbar,.gtool .toolbar{display:contents}
+ .gtool .fchips,.gtool .sp{display:none}.gtool .vsel{display:block}
+ .gtool .gcount{order:1;margin-right:auto}.gtool .gcount .mut{display:none}   /* the search box already shows it */
+.gtool .fsel{order:2;margin:0}.gtool .toolbar>*{order:3}.gtool #up-open{order:4;padding:7px 15px}
+ .gtool .fsel select,.gtool .toolbar button.ghost{border-radius:calc(var(--radius) - 3px);padding:6px 10px;font-size:13.5px}
+ .gtool.selecting .fsel,.gtool.selecting #up-open{display:none}
+ .gtool .toolbar .sel-only{font-size:13.5px;padding-top:6px;padding-bottom:6px}.gtool #sel-count{order:2}
+}
+</style></head><body{% if request.url.path != '/setup' %} class="has-side"{% endif %}>
+<header{% if q %} class="search-open"{% endif %}><span class="appnav"><button type="button" onclick="mbBack()" title="Back" aria-label="Back">‹</button><button type="button" onclick="location.reload()" title="Reload" aria-label="Reload">↻</button></span><button type="button" class="hbtn side-btn" id="side-btn" aria-label="Show or hide the sidebar's names" title="Make the sidebar narrow or wide"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><a class="brand" href="/"><img src="/brand/icon-128.png?v={{ brand.icon_v }}" alt=""><span>{{ brand.name }}</span></a><form class="hsearch" action="/" method="get" role="search"><input name="q" autocomplete="off" aria-autocomplete="list" aria-controls="tagsug" value="{{ q|default('') }}" placeholder="Search tags…  e.g. flower -night type:video"><button>Search</button><ul id="tagsug" role="listbox" hidden></ul></form>
 <span class="hphone"><button type="button" class="hbtn" id="hs-toggle" aria-label="Search" title="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button type="button" class="hbtn" id="hm-toggle" aria-label="Menu" title="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span>
-<nav id="hnav"><a href="/">Gallery</a><a href="/scrape">Scrape</a><a href="/tags">Tags</a><a href="/stats">Stats</a><button type="button" class="ghost" id="cust-open">🎨 Customize</button>{% if auth_on() %}<form action="/logout" method="post" style="flex:none;display:block"><button class="ghost">Log out</button></form>{% endif %}</nav></header>
+<nav id="hnav"><a href="/">Gallery</a><a href="/scrape">Scrape</a><a href="/tags">Tags</a><a href="/stats">Stats</a><button type="button" class="ghost" id="cust-open">🎨 Customize</button><a href="/#tour">Take the tour</a>{% if auth_on() %}<form action="/logout" method="post" style="flex:none;display:block"><button class="ghost">Log out</button></form>{% endif %}</nav></header>
+{% if request.url.path != '/setup' %}{% include "_side.html" %}{% endif %}
+<script>document.getElementById('side-btn').onclick=()=>{const m=document.documentElement.classList.toggle('side-min');try{localStorage.setItem('mb-side',m?'min':'')}catch(e){}};</script>
 <script>(function(){const h=document.querySelector('header'),m=document.getElementById('hm-toggle'),sb=document.getElementById('hs-toggle');
 m.onclick=()=>{const o=h.classList.toggle('menu-open');m.setAttribute('aria-expanded',o)};
 sb.onclick=()=>{const o=h.classList.toggle('search-open');if(o)h.querySelector('.hsearch input').focus()};

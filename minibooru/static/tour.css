@@ -1,0 +1,22 @@
+/* The quick tour (tour.js): driver.js popups in the app's own colours, the invitation card, and the empty gallery. */
+.driver-popover.mb-tour{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:16px 18px;max-width:min(340px,calc(100vw - 24px));box-shadow:0 18px 50px #0009;font-family:inherit}
+.mb-tour .driver-popover-title{font-family:inherit;font-size:17px;line-height:1.35;padding-right:22px}
+.mb-tour .driver-popover-description{font-family:inherit;font-size:14.5px;line-height:1.55}
+.mb-tour .driver-popover-description code{background:color-mix(in srgb,var(--fg) 10%,transparent);padding:1px 6px;border-radius:5px;white-space:nowrap}
+.mb-tour .driver-popover-progress-text,.mb-tour .driver-popover-close-btn{color:var(--mut);font-family:inherit}
+.mb-tour .driver-popover-close-btn:hover,.mb-tour .driver-popover-close-btn:focus-visible{color:var(--fg)}
+.mb-tour .driver-popover-footer-btn{background:transparent;color:var(--ghostfg);border:1px solid var(--ghostline);border-radius:9px;padding:7px 14px;font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;text-shadow:none}
+.mb-tour .driver-popover-footer-btn:hover,.mb-tour .driver-popover-footer-btn:focus-visible{background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.mb-tour .driver-popover-next-btn,.mb-tour .driver-popover-next-btn:hover,.mb-tour .driver-popover-next-btn:focus-visible{background:var(--btn);color:var(--btnfg);border-color:transparent}
+.mb-tour .driver-popover-footer-btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mb-tour .driver-popover-arrow-side-left{border-left-color:var(--card)}.mb-tour .driver-popover-arrow-side-right{border-right-color:var(--card)}
+.mb-tour .driver-popover-arrow-side-top{border-top-color:var(--card)}.mb-tour .driver-popover-arrow-side-bottom{border-bottom-color:var(--card)}
+.tourcard{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:25;width:min(330px,calc(100vw - 24px));padding:16px 18px;border-radius:14px;background:var(--card);color:var(--fg);border:1px solid var(--line);box-shadow:0 12px 36px #0007}
+.tourcard b{font-size:16px}.tourcard p{margin:4px 0 12px;color:var(--mut);font-size:14px;text-shadow:none}
+.tourcard div{display:flex;gap:8px;justify-content:flex-end}
+@media(max-width:600px){.tourcard{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}}
+.starts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;max-width:760px;margin:22px auto 0}
+.empty .startc{display:block;text-align:left;padding:16px 18px;border-radius:var(--radius);background:var(--card);color:var(--fg);border:1px solid var(--line);box-shadow:var(--shadow);font-weight:400;text-shadow:none}
+.empty .startc:hover,.empty .startc:focus-visible{border-color:var(--acc);text-decoration:none;filter:none}
+.startc b{font-size:16px}.startc span{font-size:13.5px;color:var(--mut)}
+.s-phone{display:none!important}@media(max-width:760px){.empty.start{padding:34px 16px}.s-phone{display:block!important}.s-desk{display:none!important}}

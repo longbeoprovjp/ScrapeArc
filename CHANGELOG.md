@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 (2026-12-19)
+
+- **A sidebar on computers**: filters, saved searches and every page in one list on the left, which can shrink to
+  icons. Everything above the pictures now fits on one row. Phones keep their layout.
+- **A quick tour**: new visitors are offered a one-minute tour once per browser. Start it any time with **Take the
+  tour** in the menu. An empty archive now shows the ways to add the first posts.
+- **Saved searches**: give a search a name and it's one click away in the sidebar, on all your computers.
+
 ## 1.2.0 (2026-12-19)
 
 - **Choose your password on the first visit**: a new install asks for it on the welcome page (with the name

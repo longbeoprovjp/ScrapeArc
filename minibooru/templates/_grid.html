@@ -1,19 +1,13 @@
 <form id="bulk" method="post" action="/posts/bulk-delete">
 <input type="hidden" name="next" value="{{ here }}">
-<div class="toolbar">
-<button type="button" class="ghost nosel" id="sel-on">☑ Select posts</button>
-<button type="button" class="ghost sel-only" id="sel-page">Select all on page</button>
-<button type="button" class="ghost sel-only" id="sel-none">Clear</button>
-<button type="button" class="ghost sel-only" id="sel-off">Cancel</button>
-<span class="sp"></span>
-<span class="gridpick gp-desk nosel" data-k="colsd" title="Posts per row on this computer"><span class="mut">Per row</span><button type="button" data-v="">Auto</button><button type="button" data-v="4">4</button><button type="button" data-v="6">6</button><button type="button" data-v="8">8</button></span>
-<span class="gridpick gp-phone nosel" data-k="colsm" title="Posts per row on this phone"><span class="mut">Per row</span><button type="button" data-v="">Auto</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="4">4</button></span>
-<span class="mut sel-only" id="sel-count">0 selected</span>
-<button type="button" class="ghost sel-only" id="sel-tags" disabled title="Add or remove tags on all the selected posts">🏷 Edit tags</button>
-<button class="sel-only" id="sel-merge" formaction="/posts/bulk-merge" disabled title="Put the selected posts together as one post, with all their files and tags">⧉ Merge into one</button>
-<button class="danger sel-only" id="sel-del" disabled>🗑 Delete selected</button>
-</div>
-{% if not posts %}<div class="empty"><b>Nothing here yet</b>Upload something, run a scrape, or try a different filter.</div>{% endif %}
+{% if not posts and upload_button and not q and view == 'all' and src == 'all' %}<div class="empty start"><b>Let's fill your archive</b>Pick a way to start. You can use them all later.
+<div class="starts">
+<button type="button" class="startc" onclick="document.getElementById('up-open').click()"><b>＋ Upload</b><span>Pictures and videos from this device</span></button>
+<a class="startc" href="/scrape"><b>⬇ Scrape a site</b><span>Save posts from a website that allows it</span></a>
+<a class="startc s-desk" href="/clip/bookmarklet"><b>📌 Get the Save button</b><span>Save the post you're looking at, one at a time</span></a>
+<a class="startc s-phone" href="/upload/shortcut"><b>📱 Send from Photos</b><span>Share straight from your iPhone's Photos app</span></a>
+</div></div>
+{% elif not posts %}<div class="empty"><b>Nothing here yet</b>Upload something, run a scrape, or try a different filter.</div>{% endif %}
 <div class="grid">{% for p in posts %}<div class="cell"><input class="pick-box" type="checkbox" autocomplete="off" name="ids" value="{{ p.id }}" aria-label="Select post {{ p.id }}"><a href="/post/{{ p.id }}{{ post_qs }}" title="{{ p.title }}">
 <img loading="lazy" src="/thumbs/{{ p.sha256 }}.jpg" alt="{{ p.title }}" onerror="this.style.display='none'">{% if p.mime.startswith('video/') %}<span class="badge">▶ video</span>{% endif %}{% if p.dup %}<span class="badge" style="top:30px;background:#c77d00">⚠ dup</span>{% endif %}{% if p.nfiles > 1 %}<span class="badge" style="right:auto;left:6px" title="{{ p.nfiles }} files in this post">{{ p.nfiles }}</span>{% endif %}{% if p.favorite %}<span class="badge" style="right:auto;left:6px;top:30px">★</span>{% endif %}<span class="cap">{{ p.title }}</span></a>
 <div class="chips">{% set pt = ptags.get(p.id, []) %}{% for name, color in pt[:8] %}<a class="chip" style="--c:{{ color }}" href="/tag/{{ name|urlencode }}">{{ name }}</a>{% endfor %}{% if pt|length > 8 %}<a class="chip more" href="/post/{{ p.id }}">+{{ pt|length - 8 }}</a>{% endif %}</div></div>{% endfor %}</div>
@@ -30,11 +24,11 @@
 <div class="row" style="justify-content:flex-end;margin:0"><button type="button" class="ghost" id="tagdlg-cancel">Cancel</button><button id="tagdlg-go">Save tags</button></div>
 </form></div></dialog>
 <script>
-(function(){const f=document.getElementById('bulk'),boxes=()=>[...f.querySelectorAll('.pick-box')];
+(function(){const f=document.getElementById('bulk'),bar=document.getElementById('gtool'),boxes=()=>[...f.querySelectorAll('.pick-box')];
 function upd(){const n=boxes().filter(b=>b.checked).length;f.querySelectorAll('.cell').forEach(c=>c.classList.toggle('on',c.querySelector('.pick-box').checked));
 document.getElementById('sel-count').textContent=n+' selected';document.getElementById('sel-del').disabled=!n;document.getElementById('sel-merge').disabled=n<2;document.getElementById('sel-tags').disabled=!n}
-let via=null;f.querySelectorAll('button[id^=sel-]').forEach(b=>b.addEventListener('click',()=>{via=b.id}));
-function mode(on){f.classList.toggle('selecting',on);if(!on)boxes().forEach(b=>b.checked=false);upd()}
+let via=null;bar.querySelectorAll('button[id^=sel-]').forEach(b=>b.addEventListener('click',()=>{via=b.id}));
+function mode(on){f.classList.toggle('selecting',on);bar.classList.toggle('selecting',on);if(!on)boxes().forEach(b=>b.checked=false);upd()}
 document.getElementById('sel-on').onclick=()=>mode(true);document.getElementById('sel-off').onclick=()=>mode(false);
 document.getElementById('sel-page').onclick=()=>{boxes().forEach(b=>b.checked=true);upd()};
 document.getElementById('sel-none').onclick=()=>{boxes().forEach(b=>b.checked=false);upd()};
