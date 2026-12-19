@@ -1,16 +1,21 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (2026-12-19)
 
 - **Choose your password on the first visit**: a new install asks for it on the welcome page (with the name
   and icon), stored as a salted hash; change it later under Customize → 🔑 Password. `MINIBOORU_PASSWORD` in the
   settings file is now optional and still wins when set. The quick-start compose file needs no editing.
+  **Already installed?** Nothing to do: your `MINIBOORU_PASSWORD` keeps working. Remove it and restart to choose a
+  password in the app instead.
+- For developers: `core.py` became the `minibooru/core/` package, one module per topic (tags, files, Bin,
+  duplicates, branding, search...); `core.<name>` works as before.
+
+## 1.1.0 (2026-12-10)
+
 - **Resolution filter**: `res:480p` … `res:8k` in the search, or the dropdown next to the sort (also on tag
   pages), and **sorting by file size** (biggest or smallest first). File sizes are noted once per file in the
   background after an update.
 - For developers: the pages moved out of `web.create_app` into `minibooru/routes/`, one module per topic.
-- For developers: `core.py` became the `minibooru/core/` package, one module per topic (tags, files, Bin,
-  duplicates, branding, search...); `core.<name>` works as before.
 - **Tag one by one**: untagged posts one at a time; Enter saves and shows the next, with tag suggestions, same tags
   as last time (↑) and recently used tags.
 - **Failing auto rescans are reported**: after 3 failed runs in a row over a day (site down, or nothing found on the
