@@ -44,6 +44,7 @@ from .branding import (  # noqa: E402
     background_path, background_versions, BG_SLOTS, brand_info, branding_dir, clean_site_name, DEFAULT_NAME,
     ICON_FILES, make_icon_set, NEW_INSTALL_DIM, reset_icon, set_background, set_icon, upload_key,
 )
+from .news import mark_seen, news_runs, start_news, unread_posts
 from .searches import delete_search, save_search, saved_searches, search_link
 from .search import (  # noqa: E402
     BOOKMARK_SQL, DUP_SQL, _filters, keyword_match, _like, neighbors, parse_query, PER_PAGE, _POST_BYTES, RES_BANDS,

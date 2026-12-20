@@ -1,0 +1,13 @@
+/* The bell in the header and its list (news.js). */
+#bell{position:relative;margin-left:auto}header .hphone{margin-left:0}
+#bell i{position:absolute;top:0;right:-2px;min-width:17px;padding:0 4px;border-radius:999px;background:var(--danger);color:#fff;font:700 10.5px/17px system-ui,sans-serif;text-align:center}
+#bell i[hidden]{display:none}
+.newsbox{position:fixed;z-index:26;top:calc(58px + env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:min(360px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;padding:12px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px #0009}
+.newsbox h3{margin:2px 6px 8px;font-size:16px;text-shadow:none}
+.newsbox p{margin:4px 6px 8px;font-size:14px;color:var(--mut)}
+.newsbox a{display:block;padding:9px 10px;border-radius:9px;color:var(--fg)}
+.newsbox a:hover,.newsbox a:focus-visible{background:color-mix(in srgb,var(--fg) 7%,transparent);text-decoration:none}
+.newsbox a.unread b::before{content:"";display:inline-block;width:8px;height:8px;margin:0 7px 1px 0;border-radius:50%;background:var(--acc)}
+.newsbox span{display:block;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.newstoast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:26;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 24px);padding:10px 12px 10px 18px;border-radius:999px;background:var(--card);color:var(--fg);border:1px solid var(--line);box-shadow:0 12px 36px #0007;font-size:14.5px}
+.newstoast button{padding:6px 14px;font-size:13.5px}

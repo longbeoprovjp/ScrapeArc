@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A bell for new posts**: it counts the posts your scrapes saved since you last opened it, and lists the scrapes they
+  came from. Click one to see just those posts.
 - **Phones**: while you select posts, the buttons (Edit tags, Merge, Delete) stay in a bar at the bottom of the screen.
 
 ## 1.3.0 (2026-12-19)

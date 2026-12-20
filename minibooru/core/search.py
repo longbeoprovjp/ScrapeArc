@@ -49,7 +49,7 @@ def parse_query(q: str):
     for tok in q.split():
         if tok.startswith("-") and len(tok) > 1:
             exc.append(tok[1:])
-        elif ":" in tok and tok.split(":", 1)[0] in ("type", "title", "res"):
+        elif ":" in tok and tok.split(":", 1)[0] in ("type", "title", "res", "run"):
             k, v = tok.split(":", 1)
             flt[k] = v
         else:
@@ -115,6 +115,11 @@ def _filters(c, q: str, view: str = "all", src: str = "all"):
         _, lo, hi = RES_BANDS[flt["res"].lower()]
         where.append("MIN(p.width, p.height) BETWEEN ? AND ?")
         args += [lo, hi]
+    if "run" in flt:          # what one scrape saved (the bell links here): posts made while it ran, not uploads or bookmarks
+        r = c.execute("SELECT started, finished FROM scrape_runs WHERE id=?",
+                      (int(flt["run"]) if flt["run"].isdecimal() and len(flt["run"]) < 16 else -1,)).fetchone()
+        where.append("p.created BETWEEN ? AND ? AND p.id IN (SELECT post_id FROM scraped WHERE status<>'bookmark')" if r else "0")
+        args += [r["started"], r["finished"]] if r else []
     if flt.get("title"):
         where.append("p.title LIKE ?")
         args.append(f"%{flt['title']}%")

@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from . import core, scraper, similar, themes, watcher
-from .routes import account, branding, clipping, dups, gallery, scrape, stats, tags, trash, upload
+from .routes import account, branding, clipping, dups, gallery, news, scrape, stats, tags, trash, upload
 from .routes.helpers import PLACEHOLDER_PASSWORDS, _fails, load_password, password_on, valid_session
 
 
@@ -82,6 +82,8 @@ def create_app(scheduler: bool = False) -> FastAPI:
             brand.update(core.brand_info(c))
 
     refresh_brand()
+    with core.connect() as c:
+        core.start_news(c)
 
     skip_setup = bool(os.environ.get("MINIBOORU_SKIP_SETUP"))
 
@@ -207,7 +209,7 @@ def create_app(scheduler: bool = False) -> FastAPI:
 
     ctx = SimpleNamespace(tpl=tpl, brand=brand, refresh_brand=refresh_brand, jobs=jobs,
                           scheduler=scheduler, disk_cache={}, low_space=low_space)
-    for group in (account, branding, clipping, gallery, trash, upload, stats, tags, dups, scrape):
+    for group in (account, branding, clipping, gallery, news, trash, upload, stats, tags, dups, scrape):
         group.register(app, ctx)
     return app
 
