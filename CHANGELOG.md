@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 (2026-12-20)
 
 - **A bell for new posts**: it counts the posts your scrapes saved since you last opened it, and lists the scrapes they
   came from. Click one to see just those posts.

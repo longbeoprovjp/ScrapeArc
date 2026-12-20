@@ -29,6 +29,7 @@ of the ones they care about, on their own computer, without running a database s
 - **Scraper that works on many sites.** No site is built in: it finds posts, titles, tags and media on its own, with
   CSS selectors as a fallback. Run it once, start from any page, stop at a date or a count, or let it rescan on a
   timer. You can also save a single post from its URL.
+- **A bell for new posts.** It counts what your scrapes saved since you last looked, and shows just those posts.
 - **"Save to …" bookmark or toolbar button** for sites where you need to be logged in. Your own browser downloads
   the post, so the app never sees your password and nothing crawls the site.
 - **No duplicate pictures.** If a post has resized copies of the same picture, only the largest is kept, but two shots

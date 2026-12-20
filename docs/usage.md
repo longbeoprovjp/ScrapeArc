@@ -29,6 +29,14 @@ windows keep the ☰ menu at the top right instead.
 search together with the filter and sort you picked, and every computer you use shows it. Hover over one and press ✕
 to remove it; your posts are kept.
 
+## The bell
+
+The number on 🔔 is how many posts your scrapes saved since you last opened it. Click it for the list of scrapes, and
+click one to see just the posts it saved. Your own uploads and posts saved with the bookmark aren't counted. Opening the
+list clears the number on all your devices.
+
+![The bell](screenshots/bell.jpg)
+
 ## The gallery (front page)
 
 - **Search** with tags separated by spaces. All of them must match.
@@ -44,7 +52,7 @@ to remove it; your posts are kept.
 - **Newest / Oldest first** sorts by the date the post was made on the original site (the import time if the site
   gave none).
 - **Per row** sets how many posts fit in a row (Auto, 4, 6 or 8 on a computer; Auto, 1, 2 or 4 on a phone).
-- **Select posts** lets you tick posts and delete them together.
+- **Select posts** lets you tick posts, then edit their tags, merge them into one post or delete them together.
 - Posts with several files show a count badge, and favorites a ★.
 
 ## Uploading
@@ -132,9 +140,10 @@ Open **Customize** from the header (on a phone it's in the ☰ menu):
   <img src="screenshots/phone.jpg" width="30%" alt="The gallery on a phone">
   <img src="screenshots/phone-menu.jpg" width="30%" alt="The menu">
   <img src="screenshots/phone-post.jpg" width="30%" alt="A post on a phone">
+  <img src="screenshots/phone-select.jpg" width="30%" alt="Selecting posts on a phone">
 </p>
 
-- The header is one row: 🔍 opens the search box and ☰ opens the menu (Gallery, Scrape, Tags, Customize, Log out).
+- The header is one row: 🔔 shows new posts, 🔍 opens the search box and ☰ opens the menu (Gallery, Scrape, Tags, Customize, Log out).
 - **Add it to your Home Screen** to use it like an app: full screen, with its own icon. On an iPhone or iPad the app
   shows the steps once (Share → Add to Home Screen). In the home-screen app, **‹** goes back and **↻** reloads.
 - The home-screen app **reopens where you left off**: the last post or list you had open on that device.
