@@ -31,6 +31,19 @@ def load_password() -> None:
         _auth["hash"] = core.get_setting(c, "password_hash")
 
 
+def tailscale_users() -> set[str]:
+    """MINIBOORU_TAILSCALE_USERS: Tailscale logins (comma-separated) that count as signed in when the request comes
+    through `tailscale serve`, which adds a Tailscale-User-Login header. Only set it when the app's port can be reached
+    by nothing but tailscale serve (e.g. "127.0.0.1:8090:8090" in docker-compose.yml): anything that can reach the
+    port directly could write that header itself."""
+    return {u.strip().lower() for u in os.environ.get("MINIBOORU_TAILSCALE_USERS", "").split(",") if u.strip()}
+
+
+def tailscale_ok(headers) -> bool:
+    users = tailscale_users()
+    return bool(users) and headers.get("tailscale-user-login", "").strip().lower() in users
+
+
 def password_on() -> bool:
     return bool(env_password() or _auth["hash"])
 

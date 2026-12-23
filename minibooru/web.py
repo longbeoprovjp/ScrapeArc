@@ -15,7 +15,7 @@ from fastapi.templating import Jinja2Templates
 
 from . import core, scraper, similar, themes, watcher
 from .routes import account, branding, clipping, dups, gallery, news, scrape, stats, tags, trash, upload
-from .routes.helpers import PLACEHOLDER_PASSWORDS, _fails, load_password, password_on, valid_session
+from .routes.helpers import PLACEHOLDER_PASSWORDS, _fails, load_password, password_on, tailscale_ok, valid_session
 
 
 LOCKED_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -135,7 +135,8 @@ def create_app(scheduler: bool = False) -> FastAPI:
                 return PlainTextResponse("Wrong upload key: copy it again from the Shortcut page.", status_code=401)
             request.state.key_upload = True
             return await call_next(request)
-        if password_on() and not public and not valid_session(request.cookies.get("mb_session")):
+        if password_on() and not public and not valid_session(request.cookies.get("mb_session")) \
+                and not tailscale_ok(request.headers):   # signed in through Tailscale (MINIBOORU_TAILSCALE_USERS)
             if request.method == "GET":
                 dest = request.url.path + ("?" + request.url.query if request.url.query else "")
                 return RedirectResponse("/login?" + urlencode({"next": dest}), 303)
