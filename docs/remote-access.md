@@ -29,6 +29,19 @@ The first visit can take a few seconds while the certificate is issued.
 To stop other devices on your home network from reaching the app directly, set `BIND_ADDR=127.0.0.1` in
 `.env.minibooru` and run `make up`. Tailscale serve still reaches it, because it runs on the same machine.
 
+## Optional: sign in with Tailscale
+
+Once the app is reachable only through `tailscale serve` (the step above), you can skip the password page on your
+own devices: list your Tailscale logins in `.env.minibooru` and run `make up`.
+
+```
+MINIBOORU_TAILSCALE_USERS=you@example.com
+```
+
+`tailscale serve` tells the app who is visiting, and those logins count as signed in. Everyone else, and every
+visit to the plain `http://` address, still gets the password page. Only set this when nothing but
+`tailscale serve` can reach the app's port: a device that reaches the port directly could claim to be anyone.
+
 ## Notes
 
 - **Get the "Save to …" bookmark again from the https address.** A bookmark is tied to the address it came from (see

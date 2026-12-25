@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 (2026-12-24)
+
+- **Sign in with Tailscale** (optional): when the app is reachable only through `tailscale serve`, the logins in
+  `MINIBOORU_TAILSCALE_USERS` count as signed in, so your own devices skip the password page. See
+  [HTTPS and access from anywhere](docs/remote-access.md#optional-sign-in-with-tailscale).
+
 ## 1.4.0 (2026-12-20)
 
 - **A bell for new posts**: it counts the posts your scrapes saved since you last opened it, and lists the scrapes they
