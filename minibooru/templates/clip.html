@@ -59,7 +59,7 @@ window.addEventListener('message',async e=>{
   catch(err){status('Could not read this page: '+err.message);return}
   if(!data.media.length){status('No pictures or videos found on this page.');return}
   $('ctitle').value=data.title||'';tags=data.tags.slice();
-  $('cmeta').textContent=(data.posted?'Posted '+data.posted+' UTC · ':'No upload date found · ')+data.media.length+' file(s) found';
+  $('cmeta').textContent=(data.posted?'Posted '+mbTime(data.posted)+' · ':'No upload date found · ')+data.media.length+' file(s) found';
   files=data.media.map(u=>({url:u}));$('clipform').hidden=false;drawTags();drawFiles();
   status(data.already?'Note: this post is already saved (post #'+data.already+'). Saving again adds nothing new.':'Fetching the files in your browser…');
   opener.postMessage({type:'fetch',urls:data.media},origin);

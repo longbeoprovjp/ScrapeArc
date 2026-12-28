@@ -32,8 +32,8 @@ try{sessionStorage.setItem('mb-stale','1')}catch(x){}location.replace(to)}catch(
 .dup{display:flex;gap:12px;align-items:flex-start;margin-top:10px}.dup img{width:84px;height:84px;object-fit:cover;border-radius:8px;display:block}</style>{% endif %}
 <h2>{{ p.title or 'Untitled' }}</h2>
 <div class="note postmeta">{{ p.width }}×{{ p.height }}{% if files|length > 1 %} · {{ files|length }} files{% endif %}<br>
-{% if p.posted %}Uploaded <span class="d-posted">{{ p.posted }} UTC</span><br>{% endif %}Saved here <span class="d-saved">{{ p.created }} UTC</span><br>
-<span style="word-break:break-all">Source: {% if p.source.startswith(('http://', 'https://')) %}<a href="{{ p.source }}" target="_blank" rel="noopener noreferrer">{{ p.source }}</a>{% else %}{{ p.source }}{% endif %}</span></div>
+{% if p.posted %}Uploaded <span class="d-posted"><time class="utc" data-utc="{{ p.posted }}">{{ p.posted }} UTC</time></span><br>{% endif %}Saved here <span class="d-saved"><time class="utc" data-utc="{{ p.created }}">{{ p.created }} UTC</time></span>{% if p.source %}<br>
+<span style="word-break:break-all">Source: {% if p.source.startswith(('http://', 'https://')) %}<a href="{{ p.source }}" target="_blank" rel="noopener noreferrer">{{ p.source }}</a>{% else %}{{ p.source }}{% endif %}</span>{% endif %}</div>
 <div class="panel"><h3>Tags</h3><div class="chips" style="margin:0">{% for t in tags %}<a class="chip big" style="--c:{{ t.color }}" href="/tag/{{ t.name|urlencode }}">{{ t.name }}</a>{% else %}<span class="mut">No tags yet</span>{% endfor %}</div></div>
 <div class="row">
 <script>/* Save tags and deleting one file: save, then show the post again in place of this page, so one Back

@@ -43,6 +43,7 @@ list clears the number on all your devices.
   - `-tag` excludes a tag.
   - `type:video` or `type:image` shows only videos or only pictures.
   - `title:word` matches a word in the title.
+  - `res:1080p` (from `res:480p` to `res:8k`) goes by the picture's shorter side; the **Resolution** menu adds it for you.
   - A word that isn't a tag is looked for in titles instead (and `-word` hides titles containing it), so `lake`
     finds "Sunset over the lake" even without a *lake* tag.
   - Example: `tag1 tag2 -tag3 type:video`
@@ -50,9 +51,9 @@ list clears the number on all your devices.
   possible duplicates, and posts saved with the bookmark. On a phone, swipe the row sideways.
 - **Everything / Uploads / Not uploads** narrows it to your own uploads or to scraped posts.
 - **Newest / Oldest first** sorts by the date the post was made on the original site (the import time if the site
-  gave none).
+  gave none). You can also sort by file size.
 - **Per row** sets how many posts fit in a row (Auto, 4, 6 or 8 on a computer; Auto, 1, 2 or 4 on a phone).
-- **Select posts** lets you tick posts, then edit their tags, merge them into one post or delete them together.
+- **Select** lets you tick posts, then edit their tags, merge them into one post or delete them together.
 - Posts with several files show a count badge, and favorites a ★.
 
 ## Uploading
@@ -71,7 +72,7 @@ Make a new key on that page if it ever gets out.
 
 ![A post](screenshots/post.jpg)
 
-- The box under the title shows when the post was made on its site, when you saved it, and a link to the original.
+- The box under the title shows when the post was made on its site, when you saved it (both in your own time zone), and a link to the original.
 - **Tags**: click one to see every post with it. Edit the title and tags in **Edit**, then **Save tags**.
 - **★ Favorite** adds it to the favorites filter.
 - **Delete a single file** of a multi-file post: hover over it and press its delete button. A deleted file is never
@@ -111,6 +112,20 @@ other.
 then the people in the photo, then a general tag. Under **Scraping: type tags by their position** you can choose the
 type for the *first* tag, the tags *in between*, and the *last* tag. The scraper and the Save bookmark then type tags
 for you. Leave all three on *other* if your sites have no such order.
+
+## The Bin
+
+Deleted posts go to the **Bin** (sidebar or ☰ menu) for 30 days, with their pictures, tags and star. **Restore** puts
+one back; **Empty the Bin** removes them all for good.
+
+## Tidying up
+
+- **Tag one by one:** the **Needs tags** filter has a button that shows untagged posts one at a time. Type tags and press
+  Enter to save and go on. Under the box are the tags you used last.
+- **Possible duplicates:** pictures that look alike are flagged as they come in. **Review** shows each pair side by side
+  (← or → keeps that one, **B** keeps both, **S** skips). The other post goes to the Bin and its tags move over.
+  **Clear the sure ones** handles near-identical pairs in one go after you've looked at a sample.
+- **Failing rescans:** the gallery says so when an auto rescan has failed three times in a row for a day.
 
 ## Customize
 

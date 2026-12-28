@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}Review duplicates · {{ brand.name }}{% endblock %}{% block body %}
 <div class="dhead"><h2>Review duplicates</h2>
 <span class="mut">{% if total %}Pair {{ skip + 1 }} of {{ total }}{% endif %}</span>
-<a href="/dups/sure" class="mut" style="margin-left:auto">Clear the sure ones at once →</a><a href="/?view=dups" class="mut" style="margin-left:14px">See them as a list →</a></div>
+<span class="dlinks"><a href="/dups/sure" class="mut">Clear the sure ones at once →</a><a href="/?view=dups" class="mut">See them as a list →</a></span></div>
 {% if not sides %}
 <div class="empty"><b>No possible duplicates left</b>Every flagged pair has been sorted out. New ones are flagged as posts come in.</div>
 {% else %}
@@ -40,7 +40,7 @@ const k={ArrowLeft:'left',ArrowRight:'right',b:'both',B:'both',s:'skip',S:'skip'
 </script>
 {% endif %}
 <style>
-.dhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.dhead{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.dlinks{display:flex;flex-wrap:wrap;gap:4px 14px;margin-left:auto}@media(max-width:760px){.dlinks{margin-left:0;width:100%}.dlinks a{padding:10px 0}}
 .dpair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}
 .dside{background:var(--card);border-radius:var(--radius);padding:10px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;border:2px solid transparent;min-width:0}
 .dside.hint{border-color:color-mix(in srgb,var(--acc) 60%,transparent)}

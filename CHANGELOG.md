@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Easier to read**: tag chips, tag types and red buttons have enough contrast in light and dark, whatever colour a
+  type has. Long tags wrap or end in "…" instead of running off a phone's screen.
+- **Times in your own time zone** on posts, the Bin, Stats and the bookmark page (they were shown in UTC).
+- **Phones**: the filters and "posts per row" take one row less above the pictures, and touch targets are bigger.
+- **A page that doesn't exist** says so and links to the gallery and the Bin, also for mistyped addresses.
+- Fixed: on the Scrape page, switching to "a single post" and back left the stop and auto rescan fields switched off.
+- Fixed: pictures that could be lost when duplicates were cleaned up, copies cut off by a failed download, and Prev/Next
+  leaving the list you came from. Animated pictures stay animated.
+
 ## 1.5.0 (2026-12-24)
 
 - **Sign in with Tailscale** (optional): when the app is reachable only through `tailscale serve`, the logins in

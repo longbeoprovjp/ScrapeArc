@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import urlencode
 
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -192,11 +193,11 @@ def create_app(scheduler: bool = False) -> FastAPI:
     tpl.env.globals["search_link"] = core.search_link
     tpl.env.globals["side_views"] = core.VIEWS
 
-    @app.exception_handler(HTTPException)
+    @app.exception_handler(StarletteHTTPException)   # the wider class: also addresses that match no page at all
     async def friendly_errors(request: Request, exc: HTTPException):
         if request.method == "GET" and exc.status_code == 404 and request.url.path.startswith(("/files/", "/thumbs/")):
             return PlainTextResponse("not found", status_code=404)
-        resp = tpl.TemplateResponse(request, "error.html", {"message": exc.detail}, status_code=exc.status_code)
+        resp = tpl.TemplateResponse(request, "error.html", {"message": exc.detail, "missing": exc.detail == "Not Found"}, status_code=exc.status_code)
         for k, v in (exc.headers or {}).items():
             resp.headers[k] = v
         return resp

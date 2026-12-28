@@ -54,16 +54,15 @@ function kindSync(){const single=document.querySelector('input[name=url_kind]:ch
 const kw=document.querySelector('textarea[name=keywords]');kw.required=!single;kw.disabled=single;
 document.getElementById('singlehint').hidden=!single;
 const sp=document.querySelector('input[name=start_page]');sp.disabled=single;document.getElementById('startrow').style.opacity=single?.4:1;
-const stop=document.getElementById('stoprow');stop.style.opacity=single?.4:1;stop.querySelectorAll('input').forEach(i=>{if(single)i.disabled=true});
-const auto=document.getElementById('autobox');auto.style.opacity=single?.4:1;auto.querySelectorAll('input,button').forEach(i=>{if(single)i.disabled=true;else if(i.tagName==='BUTTON')i.disabled=false});
+const stop=document.getElementById('stoprow');stop.style.opacity=single?.4:1;stop.querySelectorAll('input').forEach(i=>i.disabled=single);
+const auto=document.getElementById('autobox');auto.style.opacity=single?.4:1;auto.querySelectorAll('input,button').forEach(i=>i.disabled=single);   /* sync() turns the unused stop fields off again */
 if(!single)sync(document);
 document.querySelector('input[name=url]').placeholder=single?'https://example.com/2026/11/11/some-post/':'https://example.com/some/listing/'}
 document.querySelectorAll('input[name=url_kind]').forEach(r=>r.addEventListener('change',kindSync));
 function sync(root){(root||document).querySelectorAll('.stopmode').forEach(g=>{const m=g.querySelector('input.mode:checked');
 g.querySelectorAll('[data-for]').forEach(i=>{i.disabled=!m||i.dataset.for!==m.value})})}
 document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('mode'))sync(e.target.closest('.stopmode')?e.target.closest('.stopmode').parentNode:document)});
-function localize(){box.querySelectorAll('time.utc').forEach(t=>{const s=t.dataset.utc;if(!s)return;
-const d=new Date(s.replace(' ','T')+(s.length<=16?':00':'')+'Z');if(!isNaN(d))t.textContent=d.toLocaleString([], {dateStyle:'medium',timeStyle:'short'})})}
+function localize(){mbLocal(box)}
 box.addEventListener('click',e=>{const bar=e.target.closest('.busybar[data-href]');if(bar&&!e.target.closest('button,form,a'))location.href=bar.dataset.href});
 async function tick(){
 try{if(!box.contains(document.activeElement)&&!box.querySelector('details[open]')&&!box.querySelector('.pickrun:checked')){

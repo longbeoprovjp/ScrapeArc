@@ -32,7 +32,7 @@ or make room on the drive.</p>{% endif %}
 <section class="spanel"><h3>Saved in the last 14 days</h3>
 {% if days %}<div class="bars short">{% for r in days %}<div class="bar" title="{{ r.d }}: {{ r.n }} posts"><span class="v">{{ r.n }}</span><i style="height:{{ (r.n / dmax * 100)|round(1) }}%"></i><span class="k">{{ r.d[5:] }}</span></div>{% endfor %}</div>
 {% else %}<p class="mut">Nothing saved in the last 14 days.</p>{% endif %}
-<p class="mut">Scraping: {{ "{:,}".format(n.runs) }} runs so far, {{ "{:,}".format(n.imported) }} posts imported by them{% if last %}. Last run: {{ (last.finished or last.started)[:16] }} UTC, {{ last.new or 0 }} new{% endif %}.</p>
+<p class="mut">Scraping: {{ "{:,}".format(n.runs) }} runs so far, {{ "{:,}".format(n.imported) }} posts imported by them{% if last %}. Last run: <time class="utc" data-utc="{{ last.finished or last.started }}">{{ (last.finished or last.started)[:16] }} UTC</time>, {{ last.new or 0 }} new{% endif %}.</p>
 </section>
 
 {% if top %}<section class="spanel"><h3>Most-used tags</h3>

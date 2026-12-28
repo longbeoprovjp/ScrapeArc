@@ -3,7 +3,7 @@
 {% if upload_button %}<div class="gbar"><span class="gcount">{{ total }} post{{ '' if total == 1 else 's' }}{% if q %} <span class="mut">for “{{ q }}”</span>{% endif %}</span><button type="button" id="up-open">＋ Upload</button></div>
 {% endif %}{% include "_sort.html" %}
 <div class="toolbar">
-<button type="button" class="ghost nosel" id="sel-on">☑ Select posts</button>
+<button type="button" class="ghost nosel" id="sel-on">☑ Select<span class="lg"> posts</span></button>
 <button type="button" class="ghost sel-only" id="sel-page">Select all on page</button>
 <button type="button" class="ghost sel-only" id="sel-none">Clear</button>
 <button type="button" class="ghost sel-only" id="sel-off">Cancel</button>

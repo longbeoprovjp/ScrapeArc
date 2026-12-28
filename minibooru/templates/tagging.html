@@ -17,6 +17,7 @@
 .tghead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 kbd{font:600 12px ui-monospace,monospace;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--card);color:var(--fg)}
 @media(max-width:800px){.tg{grid-template-columns:1fr}.tgside{position:static}.tgmain img,.tgmain video{height:48vh}.tgkeys{display:none}}
+@media(pointer:coarse){ #tgsave kbd,#tglast kbd{display:none}}   /* no keyboard, no key hints */
 </style>
 <div class="tghead"><h2>Tag one by one</h2><span class="mut"><b id="tgleft">{{ "{:,}".format(left) }}</b> left to tag</span>
 <span style="margin-left:auto" class="mut">{% if order == 'old' %}<a href="/tagging?order=new">Newest first</a> · <b>Oldest first</b>{% else %}<b>Newest first</b> · <a href="/tagging?order=old">Oldest first</a>{% endif %} · <a href="/?view=untagged">See them as a list</a></span></div>

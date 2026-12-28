@@ -61,7 +61,9 @@ button{cursor:pointer;background:var(--btn);color:var(--btnfg);border-color:tran
 button:hover{filter:brightness(1.08)}button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:default;filter:none}
 button.ghost{background:transparent;color:var(--ghostfg);border-color:var(--ghostline);font-weight:500}
 button.ghost:hover{background:color-mix(in srgb,var(--fg) 7%,transparent);filter:none}
-button.danger{background:var(--danger)!important;border-color:transparent!important;color:#fff!important}
+.cell .chip{display:inline-block;line-height:20px}   /* block, so a long tag ends in … */
+.tcol{color:color-mix(in srgb,var(--c) 50%,var(--fg))}   /* a type's colour as text: mixed with the text colour, so it can be read on any background */
+button.danger{background:color-mix(in srgb,var(--danger) 82%,#000)!important;border-color:transparent!important;color:#fff!important}
 input[type=checkbox]{accent-color:var(--acc)}
 input[type=color]{background:var(--card);border-color:var(--line);padding:3px;width:42px;height:32px;cursor:pointer}   /* colour swatches are not input boxes */
 main{padding:22px 20px 48px;max-width:1360px;margin:auto}
@@ -75,7 +77,7 @@ html[data-colsm="1"] .grid .cap{opacity:1;transform:none}
 @media(min-width:761px){html[data-tagsd=off] .grid .chips{display:none}}
 @media(max-width:760px){.grid .chips{display:none}html[data-tagsm=on] .grid .chips{display:flex}}
 .gridpick{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
-.gridpick .mut{padding:0 6px 0 8px;font-size:13px}
+.gridpick .mut{padding:0 6px 0 8px;font-size:13px}@media(max-width:1400px){.gridpick .mut,.toolbar .lg{display:none}}   /* the button's title says it too */
 .gridpick button{padding:4px 11px;border-radius:999px;font-size:13px;background:none;color:var(--fg);border:0;box-shadow:none}
 .gridpick button.on{background:var(--btn);color:var(--btnfg)}
 .grid .cell{position:relative}
@@ -97,7 +99,7 @@ opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s}
 .sel-only{display:none}.selecting .sel-only{display:inline-block}.selecting .nosel{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:500;line-height:1.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-background:color-mix(in srgb,var(--c,var(--fg)) 11%,var(--card));color:var(--c,var(--fg));border:1px solid color-mix(in srgb,var(--c,var(--line)) 35%,transparent);transition:filter .12s,transform .1s}
+background:color-mix(in srgb,var(--c,var(--fg)) 11%,var(--card));color:color-mix(in srgb,var(--c,var(--fg)) 50%,var(--fg));border:1px solid color-mix(in srgb,var(--c,var(--line)) 35%,transparent);transition:filter .12s,transform .1s}
 .chip:hover{filter:brightness(1.12);text-decoration:none;transform:translateY(-1px)}.chip.more{color:var(--mut);--c:var(--mut)}
 .chip.big{font-size:13.5px;padding:2px 12px}
 .tag{display:inline-block;margin:2px 4px 2px 0;font-weight:500}.mut{color:var(--mut)}
@@ -179,11 +181,11 @@ header .brand{min-width:0}header .brand span{overflow:hidden;text-overflow:ellip
 .fchip{padding:6px 13px;border-radius:999px;background:var(--card);color:var(--fg);border:1px solid var(--line);font-size:13.5px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow)}
 .fchip:hover{text-decoration:none;border-color:var(--acc)}
 .fchip.on{background:var(--btn);color:var(--btnfg);border-color:transparent}
-.fsel{display:flex;gap:8px;margin-left:auto}.fsel select{padding:6px 10px;font-size:13.5px;border-radius:999px}
+.fsel{display:flex;gap:8px;margin-left:auto}.fsel select{padding:6px 10px;font-size:13.5px;border-radius:999px;field-sizing:content}
 @media (max-width:600px){
  .fchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -12px;padding:2px 12px 4px;flex:0 0 calc(100% + 24px)}
  .fchips::-webkit-scrollbar{display:none}
- .fsel{margin-left:0;flex-wrap:wrap;width:100%}.fsel select{flex:1 1 30%;min-width:0}
+ .fsel{margin-left:0;flex-wrap:wrap;width:100%}.fsel select{flex:1 1 30%;min-width:0}@supports(field-sizing:content){.fsel{gap:6px}.fsel select{flex:1 1 auto;padding:6px 3px 6px 9px}}
 }
 /* file pickers: a styled button instead of the browser's plain one */
 input[type=file]{max-width:100%;padding:5px;font-size:13.5px;color:var(--mut)}
@@ -269,6 +271,11 @@ background:var(--card);color:var(--fg);border:1px solid var(--line);border-radiu
 m.onclick=()=>{const o=h.classList.toggle('menu-open');m.setAttribute('aria-expanded',o)};
 sb.onclick=()=>{const o=h.classList.toggle('search-open');if(o)h.querySelector('.hsearch input').focus()};
 document.addEventListener('click',e=>{if(h.classList.contains('menu-open')&&!h.contains(e.target)){h.classList.remove('menu-open');m.setAttribute('aria-expanded',false)}})})();</script>
+<script>/* times are saved in UTC: show them in this device's own time. A bare date (midnight) stays that date */
+function mbTime(s){const d=new Date(s.replace(' ','T')+(s.length<=16?':00':'')+'Z');if(isNaN(d))return s+' UTC';
+return /[ T]00:00(:00)?$/.test(s)?d.toLocaleDateString([],{dateStyle:'medium',timeZone:'UTC'}):d.toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}
+function mbLocal(root){root.querySelectorAll('time.utc').forEach(t=>{const s=t.dataset.utc;if(s){t.title=s+' UTC';t.textContent=mbTime(s)}})}
+document.addEventListener('DOMContentLoaded',()=>mbLocal(document));</script>
 <script>/* remember where you are on this device; the List link on a post goes back to the same list and scroll position */
 (function(){const get=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const here=location.pathname+location.search,isPost=/^\/post\/\d+$/.test(location.pathname),isList=location.pathname==="/"||location.pathname.startsWith("/tag/");

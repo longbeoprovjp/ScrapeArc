@@ -21,7 +21,7 @@ with its pictures, tags and favorite star; if it was a duplicate, the pair comes
 <div class="bgrid">{% for it in items %}<div class="bitem">
 <div class="bimg"><img src="/bin/thumbs/{{ it.sha }}.jpg" alt="" loading="lazy" onerror="this.style.display='none'">{% if it.video %}<span class="badge">▶ video</span>{% elif it.nfiles > 1 %}<span class="badge">{{ it.nfiles }}</span>{% endif %}</div>
 <div class="bi"><b>#{{ it.post_id }} {{ it.title or 'Untitled' }}</b>
-<span class="mut">deleted {{ it.deleted[:16] }} UTC</span>
+<span class="mut">deleted <time class="utc" data-utc="{{ it.deleted }}">{{ it.deleted[:16] }} UTC</time></span>
 {% if it.tags %}<span class="mut">{{ it.tags|join(', ') }}</span>{% endif %}
 <div class="bb"><form method="post" action="/bin/{{ it.id }}/restore"><button>Restore</button></form>
 <form method="post" action="/bin/{{ it.id }}/delete" onsubmit="return confirm('Delete #{{ it.post_id }} for good?')"><button class="ghost">Delete</button></form></div></div>

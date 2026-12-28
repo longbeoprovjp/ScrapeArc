@@ -4,12 +4,12 @@
 .jump a{min-width:24px;text-align:center;padding:1px 5px;border-radius:6px;font-size:12px;font-weight:600;color:var(--mut)}
 .jump a:hover{background:var(--line);color:var(--fg);text-decoration:none}
 .letters{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:4px 12px}
-.letter{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;padding:4px 0;border-top:1px solid var(--line);scroll-margin-top:80px}
+.letter{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;padding:4px 0;border-top:1px solid var(--line);scroll-margin-top:80px}
 .letter:first-child{border-top:none}
 .letter h4{margin:0;font-size:15px;line-height:24px;color:var(--mut)}
 .letter .chips{margin:0}
-.tagchip{cursor:pointer;font-size:12.5px;padding:1px 9px}
-.tagchip .n{opacity:.6;font-size:11px}
+.tagchip{cursor:pointer;font-size:12.5px;padding:1px 9px;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.tagchip .n{flex:none;white-space:nowrap;opacity:.8;font-size:11px}
 .tagchip input{display:none}
 .tagchip.sel{outline:2px solid var(--acc);outline-offset:1px}
 .bulk{display:none}
@@ -29,7 +29,7 @@ h3 .cnt{font-weight:500;font-size:13px;color:var(--mut)}
 @media(pointer:coarse){.jump a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}.tagchip{min-height:36px}.letter h4 .lsel{min-height:36px;min-width:36px}.selall.bulk{align-items:center}}
 </style>
 <h2>Tags</h2>
-<p class="note">Tags are grouped by type{% if types|length > 1 %} ({% for k, col in types %}<b style="color:{{ col }}">{{ k }}</b>{{ ', ' if not loop.last }}{% endfor %}){% endif %}. Click a tag to view its posts, change its type or delete it. Types and the scraping rule are under <a href="#types">Tag types</a>.</p>
+<p class="note">Tags are grouped by type{% if types|length > 1 %} ({% for k, col in types %}<b class="tcol" style="--c:{{ col }}">{{ k }}</b>{{ ', ' if not loop.last }}{% endfor %}){% endif %}. Click a tag to view its posts, change its type or delete it. Types and the scraping rule are under <a href="#types">Tag types</a>.</p>
 <form action="/tags/bulk-delete" method="post" id="bulkform" onsubmit="return !event.submitter||event.submitter.id!=='bulk-del'||confirm('Delete ' + document.querySelectorAll('.pick:checked').length + ' tag(s)? They are removed from every post; the posts stay.')">
 <div class="row"><button type="button" class="ghost" id="selmode">Select several…</button></div>
 <div class="row bulk sticky"><span class="mut"><b id="selcount">0</b> selected · tap tags to pick them</span>

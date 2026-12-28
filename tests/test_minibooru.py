@@ -667,7 +667,7 @@ def test_info_boxes_and_date_colors(env, tmp_path, monkeypatch):
         pid, _ = core.ingest(c, _pic(tmp_path / "w.png", "red"), ["x"], source="https://site.example/p/1", posted="2026-10-02 08:30:00")
     cl = TestClient(create_app())
     post = cl.get(f"/post/{pid}").text
-    assert '<div class="note postmeta">' in post and '<span class="d-posted">2026-10-02 08:30:00 UTC</span>' in post
+    assert '<div class="note postmeta">' in post and '<span class="d-posted"><time class="utc" data-utc="2026-10-02 08:30:00">2026-10-02 08:30:00 UTC</time></span>' in post
     assert '<span class="d-saved">' in post and 'rel="noopener noreferrer"' in post
     for key in ('["Info boxes", [["note", "Background"], ["notefg", "Text"]]]', '["dposted", "Upload date"]', '["dsaved", "Saved date"]'):
         assert key in post                                                     # colour roles, grouped by box (Customize screen)

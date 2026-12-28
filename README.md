@@ -22,14 +22,19 @@ of the ones they care about, on their own computer, without running a database s
 
 ## What it does
 
-- **Gallery with tags.** Search with `tag1 tag2 -excluded type:video title:word`. Filter by favorites, pictures,
-  videos or possible duplicates, and sort by the date the post was made on the original site.
+- **Gallery with tags.** Search with `tag1 tag2 -excluded type:video title:word res:1080p`. Filter by favorites, pictures,
+  videos or possible duplicates, sort by the date on the original site or by file size, and save the searches you use a
+  lot in the sidebar.
 - **Your own tag types.** Decide what kinds of tags you keep (person, artist, place, …), each with its own colour and
   section. Scraped tags can be typed automatically by their position on the site.
 - **Scraper that works on many sites.** No site is built in: it finds posts, titles, tags and media on its own, with
   CSS selectors as a fallback. Run it once, start from any page, stop at a date or a count, or let it rescan on a
   timer. You can also save a single post from its URL.
 - **A bell for new posts.** It counts what your scrapes saved since you last looked, and shows just those posts.
+- **A clean-up crew.** Untagged posts one at a time (type, Enter, next), look-alike pictures side by side with one key to
+  keep the better copy, and tags or whole posts changed, merged or deleted many at once.
+- **Nothing is gone by accident.** Deleted posts wait in a Bin for 30 days with their pictures and tags. The app warns
+  when the disk is nearly full, or when an auto rescan keeps failing.
 - **"Save to …" bookmark or toolbar button** for sites where you need to be logged in. Your own browser downloads
   the post, so the app never sees your password and nothing crawls the site.
 - **No duplicate pictures.** If a post has resized copies of the same picture, only the largest is kept, but two shots
