@@ -211,7 +211,7 @@ background:var(--card);color:var(--fg);border:1px solid var(--line);border-radiu
 #tagsug .dot,.tagsug .dot{width:9px;height:9px;border-radius:50%;flex:none}#tagsug .n,.tagsug .n{margin-left:auto;color:var(--mut);font-size:12.5px}
 /* phones, while selecting posts: the buttons sit in a bar at the bottom of the screen, in reach however far you scroll */
 @media (max-width:600px){
- .gtool.selecting{padding-bottom:57px}   /* the bar's old place, so the pictures don't jump */
+ .gtool.selecting :is(.fsel,#up-open){display:none}.gtool.selecting .gbar{min-height:40px}   /* the same height, so the pictures don't jump */
  .gtool.selecting .toolbar{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;gap:8px 6px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 18px #0005}
  .gtool.selecting .toolbar button{padding:9px 10px;font-size:13px;white-space:nowrap}
  .gtool.selecting #sel-count{order:-1;margin-right:auto;font-size:13px}
@@ -250,7 +250,7 @@ background:var(--card);color:var(--fg);border:1px solid var(--line);border-radiu
  .side .sv>form button{background:none;color:var(--mut);border:0;padding:3px 7px;font-size:12px;opacity:0}
  .side .sv:hover>form button,.side .sv>form button:focus-visible{opacity:1}
  .side .svhint{margin:2px 10px;font-size:13px;line-height:1.4;color:var(--mut);text-shadow:none}html.side-min .side .svhint{display:none}
- .side .svnew{display:flex;gap:6px;padding:4px 4px 0}.side .svnew input{min-width:0;flex:1;padding:5px 9px;font-size:13px}.side .svnew button{padding:5px 11px;font-size:13px}
+ .side .svnew{display:flex;gap:6px;padding:4px 4px 0}.side .svnew input{min-width:0;flex:1;padding:5px 9px;font-size:13px}.side form.svnew>button{width:auto;flex:none;padding:5px 11px;font-size:13px;border:1px solid var(--ghostline)}
  html.side-min .side h4{height:1px;margin:9px 6px;overflow:hidden;background:var(--line);color:transparent}
  html.side-min .side span,html.side-min .side .svnew,html.side-min .side .sv>form{display:none}
  html.side-min .side .sv>a{padding-right:10px}
@@ -281,7 +281,7 @@ background:var(--card);color:var(--fg);border:1px solid var(--line);border-radiu
 <header{% if q and not (new_at(q) and q.split()|length == 1) %} class="search-open"{% endif %}><span class="appnav"><button type="button" onclick="mbBack()" title="Back" aria-label="Back">‹</button><button type="button" onclick="location.reload()" title="Reload" aria-label="Reload">↻</button></span><button type="button" class="hbtn side-btn" id="side-btn" aria-label="Show or hide the sidebar's names" title="Make the sidebar narrow or wide"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><a class="brand" href="/"><img src="/brand/icon-128.png?v={{ brand.icon_v }}" alt=""><span>{{ brand.name }}</span></a><form class="hsearch" action="/" method="get" role="search"><input name="q" autocomplete="off" aria-autocomplete="list" aria-controls="tagsug" value="{{ q|default('') }}" placeholder="Search tags…  e.g. flower -night type:video"><button>Search</button><ul id="tagsug" role="listbox" hidden></ul></form>
 {% if request.url.path != '/setup' %}<button type="button" class="hbtn" id="bell" aria-label="New posts" title="New posts" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10zM10 20a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><i hidden></i></button>{% endif %}
 <span class="hphone"><button type="button" class="hbtn" id="hs-toggle" aria-label="Search" title="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button type="button" class="hbtn" id="hm-toggle" aria-label="Menu" title="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span>
-<nav id="hnav"><a href="/">Gallery</a><a href="/new">New posts</a><a href="/scrape">Scrape</a><a href="/tags">Tags</a><a href="/stats">Stats</a><button type="button" class="ghost" id="cust-open">🎨 Customize</button><a href="/#tour">Take the tour</a>{% if auth_on() %}<form action="/logout" method="post" style="flex:none;display:block"><button class="ghost">Log out</button></form>{% endif %}</nav></header>
+<nav id="hnav"><a href="/">Gallery</a><a href="/new">New posts</a><a href="/scrape">Scrape</a><a href="/tags">Tags</a><a href="/stats">Stats</a><button type="button" class="ghost" id="cust-open">Customize</button><a href="/#tour">Take the tour</a>{% if auth_on() %}<form action="/logout" method="post" style="flex:none;display:block"><button class="ghost">Log out</button></form>{% endif %}</nav></header>
 {% if request.url.path != '/setup' %}{% include "_side.html" %}<script src="/static/news.js?v=3" defer></script>{% endif %}
 <script>document.getElementById('side-btn').onclick=()=>{const m=document.documentElement.classList.toggle('side-min');try{localStorage.setItem('mb-side',m?'min':'')}catch(e){}};</script>
 <script>(function(){const h=document.querySelector('header'),m=document.getElementById('hm-toggle'),sb=document.getElementById('hs-toggle');
@@ -347,8 +347,8 @@ inp.addEventListener('blur',()=>setTimeout(close,100))};
 </div></dialog>
 <dialog id="cust"><div class="in">
 <h3>Customize</h3>
-<button type="button" class="ghost" id="a2hs-open" hidden style="width:100%;margin:0 0 8px">📱 Add to Home Screen…</button>
-<a href="/customize" class="custlink"><b>🎨 Customize screen →</b><span class="mut">Colours for every box, ready-made setups, outlines, corner roundness and thumbnail size, with a live preview.</span></a>
+<button type="button" class="ghost" id="a2hs-open" hidden style="width:100%;margin:0 0 8px">Add to Home Screen…</button>
+<a href="/customize" class="custlink"><b>Customize screen →</b><span class="mut">Colours for every box, ready-made setups, outlines, corner roundness and thumbnail size, with a live preview.</span></a>
 <a href="/password" class="custlink"><b>🔑 Password →</b><span class="mut">{% if auth_on() %}Change the login password.{% else %}No password yet: anyone who can open this page can use the archive. Set one.{% endif %}</span></a>
 <div class="crow"><span>Tags under posts</span><label class="mut"><input type="checkbox" id="tg-d"> Computer</label><label class="mut"><input type="checkbox" id="tg-m"> Phone</label></div>
 <p class="mut" style="margin:12px 0 0">Name, icon and background pictures are shared by all your devices.</p>

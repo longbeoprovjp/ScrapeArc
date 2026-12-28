@@ -673,6 +673,7 @@ def test_info_boxes_and_date_colors(env, tmp_path, monkeypatch):
         assert key in post                                                     # colour roles, grouped by box (Customize screen)
     assert "--dposted:var(" not in post and "--dsaved:var(" not in post            # nothing in the style overrides those two settings
     scrape = cl.get("/scrape").text
+    assert "querySelector('input[name=url]')" not in scrape                     # the sidebar's saved searches have a hidden one too
     assert scrape.count("<button>Start scrape now") == 1 and scrape.count(">Start auto rescan") >= 1
     assert scrape.index('id="oncebox"') < scrape.index("<button>Start scrape now") < scrape.index('id="autobox"') < scrape.index('id="autostart"')
     assert scrape.count('class="note"') >= 5 and '<details class="howto">' in scrape and '<p class="mut">' not in scrape
