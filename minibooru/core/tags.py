@@ -64,6 +64,10 @@ def expand_implications(c, tag_ids):
     return seen
 
 
+def _blocked_ids(c) -> set[int]:
+    return {r[0] for r in c.execute("SELECT id FROM tags WHERE name IN (SELECT name FROM blocked_tags)")}
+
+
 def add_tags(c, post_id: int, tags) -> None:
     """tags: iterable of 'name' or ('name', 'category')."""
     ids = set()
@@ -75,7 +79,7 @@ def add_tags(c, post_id: int, tags) -> None:
         tid = get_or_create_tag(c, name, cat)
         if tid:
             ids.add(tid)
-    for tid in expand_implications(c, ids):
+    for tid in expand_implications(c, ids) - _blocked_ids(c):   # an implied tag can be blocked too
         c.execute("INSERT OR IGNORE INTO post_tags VALUES (?, ?)", (post_id, tid))
 
 
@@ -107,6 +111,8 @@ def add_implication(c, tag: str, implies: str) -> None:
     implied = expand_implications(c, [b])
     if a in implied:
         raise ValueError("implication would create a loop")
+    if b in _blocked_ids(c):
+        raise ValueError(f"'{normalize_tag(implies)}' is a blocked tag; unblock it first")
     c.execute("INSERT OR IGNORE INTO implications VALUES (?, ?)", (a, b))
     # apply retroactively
     for (pid,) in c.execute("SELECT post_id FROM post_tags WHERE tag_id=?", (a,)).fetchall():

@@ -134,8 +134,8 @@ def _filters(c, q: str, view: str = "all", src: str = "all"):
                      " BETWEEN r.started AND r.finished) ELSE 0 END AND p.id IN (SELECT post_id FROM scraped WHERE status<>'bookmark')" if first else "0")
         args += [first, since] if first else []
     if flt.get("title"):
-        where.append("p.title LIKE ?")
-        args.append(f"%{flt['title']}%")
+        where.append("p.title LIKE ? ESCAPE '\\'")
+        args.append(f"%{_like(flt['title'])}%")
     if view in ("videos", "fav_videos"):
         where.append("p.mime LIKE 'video/%'")
     elif view in ("images", "fav_images"):

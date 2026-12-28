@@ -68,7 +68,7 @@ def video_hashes(path: Path) -> list[int]:
                                   "-vf", "scale=9:8:flags=area,format=gray", "-f", "rawvideo", "-"],
                                  capture_output=True, timeout=60, stdin=subprocess.DEVNULL).stdout
         except subprocess.SubprocessError:
-            continue
+            raw = b""                # keeps its place, so the other frames are still compared at the same moments
         out.append(dhash(raw) if len(raw) == 72 else 0)
     return out
 
@@ -176,11 +176,37 @@ COPY_CELL = 8           # patch size in pixels at that comparison size
 COPY_BLUR = 1.5         # light smoothing first, so resize/recompression noise is not mistaken for a change
 COPY_MAX_DIFF = 2.0     # mean absolute grey difference (0-255) over the whole picture
 COPY_MAX_PATCH = 8.0    # ... and in the worst single patch. Lower = stricter (more near-identical shots kept)
+COPY_MAX_COLOUR = 3.0   # colour, on a 64x64 version: mean difference (0-255) in either colour channel ...
+COPY_MAX_COLOUR_SPOT = 24   # ... and in the worst spot. 800 real copies reached 1.5 and 13. Everything else here looks at
+                        # grey only, where a red and a green version of one drawing can be exactly the same picture
 COPY_MAX_ASPECT = 0.02  # width/height ratios within 2% (a crop is not a copy). This is the shape, not the similarity
 
 
+def _colours(im):
+    """The two colour channels of a picture, small and smoothed."""
+    from PIL import Image, ImageFilter
+    im = im.convert("RGB").resize((64, 64), Image.BOX).filter(ImageFilter.GaussianBlur(1))
+    return im.convert("YCbCr").split()[1:]
+
+
+def _colours_match(a, b) -> bool:
+    from PIL import ImageChops, ImageStat
+    diffs = [ImageChops.difference(x, y) for x, y in zip(a, b)]
+    return all(ImageStat.Stat(d).mean[0] <= COPY_MAX_COLOUR and d.getextrema()[1] <= COPY_MAX_COLOUR_SPOT for d in diffs)
+
+
+def same_colours(a: Path, b: Path) -> bool:
+    """Do two pictures that look alike in grey also have the same colours? False when one can't be read."""
+    from PIL import Image, ImageOps
+    try:
+        with Image.open(a) as x, Image.open(b) as y:
+            return _colours_match(_colours(ImageOps.exif_transpose(x)), _colours(ImageOps.exif_transpose(y)))
+    except Exception:
+        return False
+
+
 def _copy_info(path: Path):
-    """{hash, w, h, img (grey, at most COPY_SIDE), size} of a picture, or None (video, unreadable)."""
+    """{hash, w, h, img (grey, at most COPY_SIDE), colours, size} of a picture, or None (video, unreadable)."""
     import mimetypes
     from PIL import Image, ImageOps
     if not (mimetypes.guess_type(path.name)[0] or "").startswith("image/"):
@@ -189,11 +215,14 @@ def _copy_info(path: Path):
         with Image.open(path) as im:
             if getattr(im, "n_frames", 1) > 1:
                 return None
-            im = ImageOps.exif_transpose(im).convert("L")
+            im = ImageOps.exif_transpose(im)
+            colours = _colours(im)
+            im = im.convert("L")
             w, h = im.size
             small = im.copy()
             small.thumbnail((COPY_SIDE, COPY_SIDE), Image.BOX)
             return {"hash": dhash(bytes(im.resize((9, 8), Image.LANCZOS).tobytes())), "w": w, "h": h, "img": small,
+                    "colours": colours,
                     "size": path.stat().st_size}
     except Exception:
         return None
@@ -222,7 +251,7 @@ def copy_diff(a, b):
 
 def is_copy(a, b) -> bool:
     r = copy_diff(a, b)
-    return r is not None and r[0] <= COPY_MAX_DIFF and r[1] <= COPY_MAX_PATCH
+    return r is not None and r[0] <= COPY_MAX_DIFF and r[1] <= COPY_MAX_PATCH and _colours_match(a["colours"], b["colours"])
 
 
 def drop_copies(paths: list[Path]) -> tuple[list[Path], int]:

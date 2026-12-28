@@ -52,8 +52,8 @@ def test_sure_duplicates_rechecks_confirmed_pairs(data, monkeypatch):
     from minibooru.web import create_app
     with core.connect() as c:
         a = make(c, data, "a", "red")
-        b = make(c, data, "b", "green")
-        d = make(c, data, "d", "blue")
+        b = make(c, data, "b", "#fb0202")
+        d = make(c, data, "d", "#fd0101")
         c.execute("INSERT OR REPLACE INTO dup_flags(a, b, dist) VALUES (?,?,0)", (a, b))
     cl = TestClient(create_app())
     page = cl.get("/dups/sure")

@@ -10,6 +10,9 @@
 - Fixed: pictures shown only as a small preview linking to the full size were left out; relative links broke after a
   redirect; an old pinned post shown twice could end a scrape by date; stopping a rescan hid its failure warning. A
   redirect to a page that robots.txt forbids is no longer followed.
+- **Duplicate clean-up looks at colours too**: two versions of one drawing that differ only in colour are never treated as
+  copies, and a post whose file is missing is never kept over a good one. Merging posts keeps their look-alike pairs.
+- Fixed: a blocked tag could come back through another tag that implies it; `title:` searches treat `_` and `%` literally.
 - **Easier to read**: tag chips, tag types and red buttons have enough contrast in light and dark, whatever colour a
   type has. Long tags wrap or end in "…" instead of running off a phone's screen.
 - **Times in your own time zone** on posts, the Bin, Stats and the bookmark page (they were shown in UTC).

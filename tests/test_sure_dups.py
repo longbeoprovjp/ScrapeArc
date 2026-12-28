@@ -62,11 +62,11 @@ def test_merge_into_one_drops_upload_tag(data):
 def test_sure_duplicates_picks_certain_pairs_and_the_better_copy(data):
     with core.connect() as c:
         big = post(c, data, "big", (400, 300), "red", ["a"])
-        small = post(c, data, "small", (200, 150), "pink", ["b"])
+        small = post(c, data, "small", (200, 150), "#fb0202", ["b"])
         flag(c, big, small, 1)                                   # sure: same shape, close -> keep the bigger
         far1, far2 = post(c, data, "f1", (100, 100), "navy", []), post(c, data, "f2", (100, 100), "teal", [])
         flag(c, far1, far2, 4)                                   # too far apart: by hand
-        w1, w2 = post(c, data, "w1", (300, 100), "olive", []), post(c, data, "w2", (100, 100), "lime", [])
+        w1, w2 = post(c, data, "w1", (300, 100), "olive", []), post(c, data, "w2", (100, 100), "#020284", [])
         flag(c, w1, w2, 0)                                       # different shape: by hand
         m1, m2 = post(c, data, "m1", (100, 100), "gray", []), post(c, data, "m2", (100, 100), "black", [])
         Image.new("RGB", (100, 100), "white").save(data / "extra.png")
@@ -83,7 +83,7 @@ def test_sure_page_and_clear(data):
     from minibooru.web import create_app
     with core.connect() as c:
         big = post(c, data, "big", (400, 300), "red", ["a"])
-        small = post(c, data, "small", (200, 150), "pink", ["b"])
+        small = post(c, data, "small", (200, 150), "#fb0202", ["b"])
         flag(c, big, small, 0)
     cl = TestClient(create_app())
     r = cl.get("/dups/sure")

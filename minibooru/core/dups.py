@@ -33,6 +33,11 @@ def merge_posts(c, ids) -> int | None:
               (*others, target))
     c.execute(f"UPDATE scraped SET post_id=? WHERE post_id IN ({q})", (target, *others))
     c.execute(f"UPDATE deleted_media SET post_id=? WHERE post_id IN ({q})", (target, *others))
+    for a, b, dist in c.execute(f"SELECT a, b, dist FROM dup_flags WHERE status='open' AND (a IN ({q}) OR b IN ({q})) ORDER BY dist",
+                                (*others, *others)).fetchall():   # what looked like one of them now looks like the merged post
+        rest = {a, b} - set(ids)
+        if rest:
+            c.execute("INSERT OR IGNORE INTO dup_flags(a, b, dist) VALUES (?,?,?)", (*sorted((target, rest.pop())), dist))
     c.execute(f"DELETE FROM posts WHERE id IN ({q})", others)   # cascades: their post_media, post_tags, dup_flags
     return target
 
@@ -102,7 +107,7 @@ def sure_duplicates(c, data=None, detail=False) -> list:
       * a single picture that is already one of the pictures of a multi-file post (same test against its closest
         file): the multi-file post is kept, so none of its pictures is lost. Left for review by hand when the single
         picture is sharper than the copy inside the other post.
-    Videos, two multi-file posts and less certain pairs are left for review by hand."""
+    Videos, two multi-file posts, colour variants and less certain pairs are left for review by hand."""
     base = base_dir(data)
 
     def rank(pid):
@@ -136,8 +141,12 @@ def sure_duplicates(c, data=None, detail=False) -> list:
         if keep in gone or drop in gone:   # chains (a~b, b~c): each post is removed at most once
             continue
         match = next(f for f in post_files(c, keep) if f["sha"] == sha)
-        if any(similar.is_animated(base / "files" / f["sha"][:2] / f"{f['sha']}.{f['ext']}")
-               for f in (match, post_files(c, drop)[0])):
+        pair = (match, post_files(c, drop)[0])
+        files = [base / "files" / f["sha"][:2] / f"{f['sha']}.{f['ext']}" for f in pair]
+        if not all(f.exists() for f in files) or any(similar.is_animated(f) for f in files):
+            continue
+        small = [t if t.exists() else f for t, f in zip([base / "thumbs" / f"{f['sha']}.jpg" for f in pair], files)]
+        if not similar.same_colours(*small):   # alike in grey only (a colour variant, or can't be read): by hand
             continue
         out.append((keep, drop, sha) if detail else (keep, drop))
         gone.add(drop)
@@ -175,4 +184,8 @@ def collapse_copies(c, pid: int, data=None, apply: bool = True) -> int:
     for f in files:
         if f["sha"] not in kept_shas:
             _remove_file_if_unused(c, base, f["sha"], f["ext"])
+    # a removed copy may have been what matched another post: look again with the pictures that are left
+    c.execute("DELETE FROM dup_flags WHERE (a=? OR b=?) AND status='open'", (pid, pid))
+    for f in keep:
+        similar.check_file(c, pid, base, f["sha"], f["ext"], f["mime"])
     return dropped
