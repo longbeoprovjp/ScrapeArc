@@ -76,7 +76,7 @@ list clears the number on all your devices.
 
 ![Uploading](screenshots/upload.jpg)
 
-Press **＋ Upload** at the top of the gallery, then choose files or drop them on the box, and type tags separated by
+Press **Upload** at the top of the gallery, then choose files or drop them on the box, and type tags separated by
 spaces. Tick **put all the files in one post** to keep them together; otherwise each file becomes its own post. Pictures and videos are accepted; iPhone
 HEIC photos are turned into JPEG on arrival.
 
@@ -97,7 +97,7 @@ Make a new key on that page if it ever gets out.
 - **Possible duplicates**: if another post looks like the same picture, the post page says so. Choose **Keep both**,
   **merge** (moves the tags over and deletes this one), or delete the other.
 - **← Prev / Next →** (or the arrow keys) move through the same list you opened the post from: the same search,
-  filter and sort. **▦ List** goes back to that list, scrolled to where you were.
+  filter and sort. **List** goes back to that list, scrolled to where you were.
 - **Delete post** shows the next post in the list straight away. Back still takes you to your list, not to the deleted
   post. The duplicate buttons work the same way: one Back returns to the list.
 
