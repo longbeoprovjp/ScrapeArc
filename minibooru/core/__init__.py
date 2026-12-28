@@ -37,7 +37,7 @@ from .trash import (  # noqa: E402
     delete_post, purge_trash, remove_file, _remove_file_if_unused, restore_post, TRASH_DAYS, _trash_paths,
 )
 from .dups import (  # noqa: E402
-    closest_files, collapse_copies, _img_hash, merge_posts, resolve_duplicate, _same_shape, sure_duplicates,
+    closest_files, collapse_copies, _img_hash, merge_posts, pairs_digest, resolve_duplicate, _same_shape, sure_duplicates,
     SURE_MAX_DIST,
 )
 from .branding import (  # noqa: E402

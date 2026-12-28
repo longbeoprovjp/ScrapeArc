@@ -82,7 +82,8 @@ def run_due() -> int:
             break  # a manual scrape is running; try again next poll
         try:
             with core.connect() as c:
-                row = c.execute("SELECT url FROM watches WHERE id=?", (wid,)).fetchone()
+                row = c.execute("SELECT url FROM watches WHERE id=? AND enabled=1 AND next_run<=?",
+                                (wid, time.time())).fetchone()
             if not row:
                 continue
             current, running_wid, cancel = f"auto rescan of {row[0]}", wid, threading.Event()

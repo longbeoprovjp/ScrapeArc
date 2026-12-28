@@ -64,8 +64,9 @@ def register(app, ctx):
     @app.post("/post/{pid}/tags")
     def edit_tags(pid: int, tags: str = Form(""), title: str = Form("")):
         with core.connect() as c:
+            if c.execute("UPDATE posts SET title=? WHERE id=?", (title, pid)).rowcount == 0:
+                raise HTTPException(404, "that post is gone")
             core.set_tags(c, pid, tags.split())
-            c.execute("UPDATE posts SET title=? WHERE id=?", (title, pid))
         return RedirectResponse(f"/post/{pid}", 303)
 
     @app.post("/post/{pid}/favorite")
@@ -147,7 +148,7 @@ def register(app, ctx):
 
     @app.post("/posts/bulk-delete")
     def post_bulk_delete(ids: list[int] = Form([]), next: str = Form("/")):
-        with core.connect() as c:
-            for pid in ids:
+        for pid in ids:
+            with core.connect() as c:
                 core.delete_post(c, pid)
         return RedirectResponse(safe_next(next), 303)

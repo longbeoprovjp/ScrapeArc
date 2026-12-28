@@ -1,4 +1,5 @@
 """Duplicates: merging posts, the 'Sure duplicates' clean-up, and collapsing resized copies inside a post."""
+import hashlib
 
 from .. import similar
 from .base import base_dir
@@ -85,6 +86,14 @@ def _same_shape(a: dict, b: dict) -> bool:
     return bool(a["w"] and a["h"] and b["w"] and b["h"]) and abs(a["w"] / a["h"] - b["w"] / b["h"]) < 0.02
 
 
+def pairs_digest(pairs) -> str:
+    """Which pairs a page showed, so its button can't resolve other ones."""
+    h = hashlib.sha256()
+    for keep, drop, *_ in pairs:
+        h.update(f"{keep},{drop}\n".encode())
+    return h.hexdigest()[:16]
+
+
 def sure_duplicates(c, data=None, detail=False) -> list:
     """Open look-alike pairs that are certainly the same picture, as (keep, drop) pairs ((keep, drop, sha of the kept
     post's matching file) with detail=True). Two kinds:
@@ -125,6 +134,10 @@ def sure_duplicates(c, data=None, detail=False) -> list:
     out, gone = [], set()
     for keep, drop, sha in found:
         if keep in gone or drop in gone:   # chains (a~b, b~c): each post is removed at most once
+            continue
+        match = next(f for f in post_files(c, keep) if f["sha"] == sha)
+        if any(similar.is_animated(base / "files" / f["sha"][:2] / f"{f['sha']}.{f['ext']}")
+               for f in (match, post_files(c, drop)[0])):
             continue
         out.append((keep, drop, sha) if detail else (keep, drop))
         gone.add(drop)

@@ -25,20 +25,24 @@ def register(app, ctx):
                 k.update(sha256=f["sha"], width=f["w"], height=f["h"], nfiles=len(files))   # show the matching picture
                 sample.append({"keep": k, "drop": d})
         return tpl.TemplateResponse(request, "dups_sure.html", {"count": len(pairs), "sample": sample,
+                                                                 "digest": core.pairs_digest(pairs),
                                                                  "open_total": open_total, "done": done})
 
     @app.post("/dups/sure")
-    def dups_sure_resolve(expect: int = Form(...)):
+    def dups_sure_resolve(expect: int = Form(...), seen: str = Form("")):
         """Resolve every sure pair. `expect` is the count the page showed: if more appeared since, the person hasn't
         seen them, so nothing is done. Small transactions, so a running scrape isn't held up."""
         with core.connect() as c:
             pairs = core.sure_duplicates(c)
-        if len(pairs) > expect:
+        if len(pairs) > expect or (seen and seen != core.pairs_digest(pairs)):
             return RedirectResponse("/dups/sure", 303)
         done = 0
         for i in range(0, len(pairs), 50):
             with core.connect() as c:
-                done += sum(core.resolve_duplicate(c, keep, drop) for keep, drop in pairs[i:i + 50])
+                c.execute("BEGIN IMMEDIATE")
+                still = set(core.sure_duplicates(c))
+                done += sum(core.resolve_duplicate(c, keep, drop) for keep, drop in pairs[i:i + 50]
+                            if (keep, drop) in still)
         print(f"sure duplicates: resolved {done} of {len(pairs)} pairs", flush=True)
         return RedirectResponse(f"/dups/sure?done={done}", 303)
 

@@ -32,6 +32,18 @@ def informative(h: int) -> bool:
     return 10 <= h.bit_count() <= 54
 
 
+def is_animated(path: Path) -> bool:
+    """More than one frame? Only the first one is compared, so an animation is never a sure copy."""
+    from PIL import Image
+    if path.suffix.lower() in (".jpg", ".jpeg"):   # most pictures: no need to open them
+        return False
+    try:
+        with Image.open(path) as im:
+            return getattr(im, "n_frames", 1) > 1
+    except Exception:
+        return False
+
+
 def image_hashes(path: Path) -> list[int]:
     from PIL import Image, ImageOps
     with Image.open(path) as im:
@@ -175,6 +187,8 @@ def _copy_info(path: Path):
         return None
     try:
         with Image.open(path) as im:
+            if getattr(im, "n_frames", 1) > 1:
+                return None
             im = ImageOps.exif_transpose(im).convert("L")
             w, h = im.size
             small = im.copy()

@@ -104,12 +104,13 @@ def add_implication(c, tag: str, implies: str) -> None:
     a, b = get_or_create_tag(c, tag), get_or_create_tag(c, implies)
     if a is None or b is None or a == b:
         raise ValueError("invalid implication")
-    if a in expand_implications(c, [b]):
+    implied = expand_implications(c, [b])
+    if a in implied:
         raise ValueError("implication would create a loop")
     c.execute("INSERT OR IGNORE INTO implications VALUES (?, ?)", (a, b))
     # apply retroactively
     for (pid,) in c.execute("SELECT post_id FROM post_tags WHERE tag_id=?", (a,)).fetchall():
-        c.execute("INSERT OR IGNORE INTO post_tags VALUES (?, ?)", (pid, b))
+        c.executemany("INSERT OR IGNORE INTO post_tags VALUES (?, ?)", [(pid, tid) for tid in implied])
 
 
 def add_alias(c, alias: str, target: str) -> None:

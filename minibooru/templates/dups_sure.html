@@ -22,6 +22,7 @@ the <b>upload</b> tag, which stays only on posts you uploaded yourself. A later 
 Below are the first {{ sample|length }}: green is kept, the other goes to the <a href="/bin">Bin</a> for 30 days.</p>
 <form method="post" action="/dups/sure" onsubmit="return confirm('Delete {{ count }} copies, keeping the better picture of each pair? They go to the Bin for 30 days.')">
 <input type="hidden" name="expect" value="{{ count }}">
+<input type="hidden" name="seen" value="{{ digest }}">
 <button>Clear all {{ "{:,}".format(count) }} sure duplicates</button></form>
 <div class="sgrid">{% for s in sample %}<div class="spair">
 {% for p, kind in ((s.keep, 'skeep'), (s.drop, 'sdrop')) %}<div><a class="{{ kind }}" href="/post/{{ p.id }}" target="_blank" rel="noopener">
