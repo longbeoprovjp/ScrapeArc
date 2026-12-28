@@ -26,14 +26,15 @@ h3 .cnt{font-weight:500;font-size:13px;color:var(--mut)}
 #tagdlg .meta div{background:color-mix(in srgb,var(--fg) 5%,var(--card));border-radius:10px;padding:6px 12px}
 #tagdlg .meta b{display:block;font-size:18px}
 #tagdlg form,#tagdlg .row{margin:8px 0}
+@media(pointer:coarse){.jump a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}.tagchip{min-height:36px}.letter h4 .lsel{min-height:36px;min-width:36px}.selall.bulk{align-items:center}}
 </style>
 <h2>Tags</h2>
 <p class="note">Tags are grouped by type{% if types|length > 1 %} ({% for k, col in types %}<b style="color:{{ col }}">{{ k }}</b>{{ ', ' if not loop.last }}{% endfor %}){% endif %}. Click a tag to view its posts, change its type or delete it. Types and the scraping rule are under <a href="#types">Tag types</a>.</p>
-<form action="/tags/bulk-delete" method="post" id="bulkform" onsubmit="return !event.submitter||!event.submitter.formAction.endsWith('/tags/bulk-delete')||confirm('Delete the ' + document.querySelectorAll('.pick:checked').length + ' selected tag(s)?')">
+<form action="/tags/bulk-delete" method="post" id="bulkform" onsubmit="return !event.submitter||event.submitter.id!=='bulk-del'||confirm('Delete ' + document.querySelectorAll('.pick:checked').length + ' tag(s)? They are removed from every post; the posts stay.')">
 <div class="row"><button type="button" class="ghost" id="selmode">Select several…</button></div>
-<div class="row bulk sticky"><span class="mut"><b id="selcount">0</b> selected</span><button class="danger">Delete selected</button>
-<span class="mut">or</span><select name="category">{% for c in cats %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select><button type="submit" class="ghost" formaction="/tags/bulk-category">Change type of selected</button>
-<label><input type="checkbox" name="block" value="1"> also block from future imports</label></div>
+<div class="row bulk sticky"><span class="mut"><b id="selcount">0</b> selected · tap tags to pick them</span>
+<select name="category">{% for c in cats %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select><button type="submit" class="ghost" id="bulk-type" formaction="/tags/bulk-category" disabled>Change type</button>
+<span class="mut">or</span><label><input type="checkbox" name="block" value="1"> also block from future imports</label><button class="danger" id="bulk-del" disabled>Delete tags</button></div>
 {% macro total(groups) %}{{ groups|sum(attribute='2', start=[])|length }}{% endmacro %}
 {% macro section(kind, groups) %}<div class="tsec" data-kind="{{ kind }}">
 <div class="row" style="margin:4px 0"><button type="button" class="ghost selall" data-on="1">Select all {{ total(groups)|trim }}</button><button type="button" class="ghost selall bulk" data-on="0">Clear</button></div>
@@ -47,7 +48,7 @@ h3 .cnt{font-weight:500;font-size:13px;color:var(--mut)}
 {% if groups %}{{ section(kind, groups) }}{% else %}<p class="note">No {{ kind|replace('_', ' ') }} tags yet.</p>{% endif %}
 {% endfor %}
 {% for kind, color, groups in sections if kind == other %}{% if groups %}
-{% if sections|length > 1 %}<details style="margin-top:16px"><summary>Other tags ({{ total(groups) }}), hidden: tags without a type of their own</summary>{{ section(kind, groups) }}</details>
+{% if sections|length > 1 %}<details style="margin-top:16px"><summary>Other tags ({{ total(groups) }}): tags without a type of their own</summary>{{ section(kind, groups) }}</details>
 {% else %}<h3>All tags <span class="cnt">{{ total(groups) }}</span></h3>{{ section(kind, groups) }}{% endif %}
 {% elif sections|length == 1 %}<p class="note">No tags yet.</p>{% endif %}{% endfor %}
 </form>
@@ -87,9 +88,15 @@ h3 .cnt{font-weight:500;font-size:13px;color:var(--mut)}
 <script>
 (function(){
 const form=document.getElementById('bulkform'), dlg=document.getElementById('tagdlg'), del=document.getElementById('td-del');
-const count=()=>document.getElementById('selcount').textContent=form.querySelectorAll('.pick:checked').length;
+const count=()=>{
+  const n=form.querySelectorAll('.pick:checked').length,b=document.getElementById('bulk-del');
+  document.getElementById('selcount').textContent=n;
+  b.textContent=n?'Delete '+n+' tag'+(n===1?'':'s'):'Delete tags';
+  b.disabled=document.getElementById('bulk-type').disabled=!n;
+};
+count();
 const mark=(chip,on)=>{chip.querySelector('.pick').checked=on;chip.classList.toggle('sel',on)};
-const startSel=()=>{if(!form.classList.contains('selecting')){form.classList.add('selecting');document.getElementById('selmode').textContent='Done selecting'}};
+const startSel=()=>{if(!form.classList.contains('selecting')){form.classList.add('selecting');document.getElementById('selmode').textContent='Done selecting';count()}};
 form.querySelectorAll('.selall').forEach(b=>b.addEventListener('click',()=>{startSel();
   b.closest('.tsec').querySelectorAll('.tagchip').forEach(c=>mark(c,b.dataset.on==='1'));count()}));
 form.querySelectorAll('.lsel').forEach(b=>b.addEventListener('click',()=>{startSel();
@@ -98,7 +105,8 @@ form.querySelectorAll('.lsel').forEach(b=>b.addEventListener('click',()=>{startS
 document.getElementById('selmode').addEventListener('click',e=>{
   const on=form.classList.toggle('selecting');
   e.target.textContent=on?'Done selecting':'Select several…';
-  if(!on){form.querySelectorAll('.pick').forEach(b=>b.checked=false);form.querySelectorAll('.tagchip.sel').forEach(c=>c.classList.remove('sel'));count()}
+  if(!on){form.querySelectorAll('.pick').forEach(b=>b.checked=false);form.querySelectorAll('.tagchip.sel').forEach(c=>c.classList.remove('sel'))}
+  count();
 });
 form.addEventListener('click',e=>{
   const chip=e.target.closest('.tagchip'); if(!chip)return;
