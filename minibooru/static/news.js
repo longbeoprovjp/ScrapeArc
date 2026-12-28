@@ -3,7 +3,7 @@
    every minute while the page is on screen; posts that arrive meanwhile are also told in a small message. */
 (function () {
   const bell = document.getElementById('bell'), badge = bell.querySelector('i');
-  let data = null, box = null, told = null;
+  let data = null, box = null, told = null, generation = 0;
   const posts = n => n + ' new post' + (n === 1 ? '' : 's');
 
   function ago(t) {
@@ -21,10 +21,14 @@
     const label = r.unread ? posts(r.unread) : 'New posts'; bell.title = label; bell.setAttribute('aria-label', label);
   }
   async function look() {
+    const gen = generation;
     let r; try { const a = await fetch('/news'); if (!a.ok || a.redirected) return; r = await a.json(); } catch (e) { return; }
+    if (gen !== generation) return look();
     data = r; counts(r);
+    const fresh = told && r.runs.some(x => !told.has(x.id));
     const late = told && r.runs.filter(x => x.unread && !told.has(x.id)).reduce((n, x) => n + x.new, 0);
     told = new Set([...(told || []), ...r.runs.map(x => x.id)]);
+    if (fresh && box) { close(); return open(); }
     if (late && !box) toast(late);
   }
   function toast(n) {
@@ -47,7 +51,8 @@
     }
     document.body.append(box); bell.setAttribute('aria-expanded', 'true');
     if (data.runs.some(r => r.unread)) {
-      try { await fetch('/news/seen', { method: 'POST', body: new URLSearchParams({ upto: data.runs[0].finished }) }); } catch (e) { return; }
+      try { const a = await fetch('/news/seen', { method: 'POST', body: new URLSearchParams({ upto: data.runs[0].finished }) }); if (!a.ok || a.redirected) return; } catch (e) { return; }
+      generation++;
       look();
     }
   }
@@ -66,7 +71,7 @@
   const since = new Map(), head = document.querySelector('header');
   function check() {
     frame = 0;
-    if (document.hidden) { since.clear(); return; }
+    if (document.hidden || head.classList.contains('menu-open')) { since.clear(); return; }
     const top = Math.max(0, head.getBoundingClientRect().bottom), now = Date.now();
     left = left.filter(cell => {
       const r = cell.getBoundingClientRect(), mid = r.top + r.height / 2;
@@ -84,7 +89,7 @@
     try {
       const a = await fetch('/new/seen', { method: 'POST', keepalive: true, body: new URLSearchParams(ids.map(i => ['ids', i])) });
       if (!a.ok || a.redirected) throw 0;
-      const r = await a.json(); if (data) Object.assign(data, r); counts(r);
+      const r = await a.json(); generation++; if (data) Object.assign(data, r); counts(r);
     } catch (e) { out.push(...ids); }          // no connection: tried again with the next ones
     sending = false;
   }

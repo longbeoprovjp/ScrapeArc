@@ -282,7 +282,7 @@ background:var(--card);color:var(--fg);border:1px solid var(--line);border-radiu
 {% if request.url.path != '/setup' %}<button type="button" class="hbtn" id="bell" aria-label="New posts" title="New posts" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10zM10 20a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><i hidden></i></button>{% endif %}
 <span class="hphone"><button type="button" class="hbtn" id="hs-toggle" aria-label="Search" title="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button type="button" class="hbtn" id="hm-toggle" aria-label="Menu" title="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span>
 <nav id="hnav"><a href="/">Gallery</a><a href="/new">New posts</a><a href="/scrape">Scrape</a><a href="/tags">Tags</a><a href="/stats">Stats</a><button type="button" class="ghost" id="cust-open">Customize</button><a href="/#tour">Take the tour</a>{% if auth_on() %}<form action="/logout" method="post" style="flex:none;display:block"><button class="ghost">Log out</button></form>{% endif %}</nav></header>
-{% if request.url.path != '/setup' %}{% include "_side.html" %}<script src="/static/news.js?v=3" defer></script>{% endif %}
+{% if request.url.path != '/setup' %}{% include "_side.html" %}<script src="/static/news.js?v=4" defer></script>{% endif %}
 <script>document.getElementById('side-btn').onclick=()=>{const m=document.documentElement.classList.toggle('side-min');try{localStorage.setItem('mb-side',m?'min':'')}catch(e){}};</script>
 <script>(function(){const h=document.querySelector('header'),m=document.getElementById('hm-toggle'),sb=document.getElementById('hs-toggle');
 m.onclick=()=>{const o=h.classList.toggle('menu-open');m.setAttribute('aria-expanded',o)};
@@ -322,8 +322,8 @@ const n=document.createElement('span');n.className='n';n.textContent=t.n;li.appe
 ul.hidden=!items.length;inp.setAttribute('aria-expanded',items.length?'true':'false')}
 function pick(i){const w=word(),t=items[i];if(!w||!t)return;const v=inp.value;inp.value=v.slice(0,w.start)+t.name+' '+v.slice(w.end).replace(/^\S*\s?/,'');
 const pos=w.start+t.name.length+1;inp.setSelectionRange(pos,pos);close();inp.focus()}
-inp.addEventListener('input',()=>{clearTimeout(timer);const w=word();if(!w||!w.w){close();return}
-if(!items.length)close();const my=++seq;
+inp.addEventListener('input',()=>{close();const w=word();if(!w||!w.w)return;
+const my=++seq;
 timer=setTimeout(async()=>{try{const r=await fetch('/tags/suggest?q='+encodeURIComponent(w.w),{credentials:'same-origin'});
 if(my!==seq)return;if(!r.ok){status('Suggestions unavailable');return}
 const data=await r.json();if(my!==seq)return;if(!data.length){status('No matching tags');return}
@@ -363,7 +363,9 @@ inp.addEventListener('blur',()=>setTimeout(close,100))};
 <script>
 (function(){
 const KEY=MBK,root=document.documentElement,TH={{ theme_cfg|tojson }};
-let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+function read(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+let st=read();
+window.addEventListener('storage',e=>{if(e.key===KEY){st=read();apply()}});
 const LAYOUT=['dim','radius','thumb','colsd','colsm','pout','poutw','tagsd','tagsm'];
 const $=id=>document.getElementById(id);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){alert('Could not save (storage blocked).')}}
@@ -375,9 +377,9 @@ function lum(h){const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v
 function ratio(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
 /* the colour engine, shared with the Customize screen page */
 window.mbTheme={cfg:TH,get:k=>st[k],all:()=>({...st}),raw,hex6,ratio,
- set(k,v){if(v===undefined||v===null||v==='')delete st[k];else st[k]=v;apply();save()},
- load(colors,dim){const keep={};for(const k of LAYOUT)if(st[k]!==undefined)keep[k]=st[k];st=Object.assign({},colors,keep);if(dim!==undefined)st.dim=dim;apply();save()},
- reset(){st={};apply();save()},
+ set(k,v){st=read();if(v===undefined||v===null||v==='')delete st[k];else st[k]=v;apply();save()},
+ load(colors,dim){st=read();const keep={};for(const k of LAYOUT)if(st[k]!==undefined)keep[k]=st[k];st=Object.assign({},colors,keep);if(dim!==undefined)st.dim=dim;apply();save()},
+ reset(){st=read();st={};apply();save()},
  check(k){const p=TH.pairs[k];if(!p)return null;const a=raw(k),b=raw(p[0]);return (hex6(a)&&hex6(b))?{r:ratio(a,b),need:p[1]}:null}};
 /* posts per row (the picker on the grid toolbar); '' = Auto */
 window.mbSetCols=(k,v)=>mbTheme.set(k,v);

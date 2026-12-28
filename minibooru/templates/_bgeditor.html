@@ -1,5 +1,6 @@
 <dialog id="bged" style="width:min(820px,96vw)"><div class="in">
   <h3>Set as background</h3>
+  <p id="bged-error" role="alert" hidden>This picture can't be opened.</p>
   <div class="row" style="margin:0 0 4px">
     <label class="mut">Use for <select id="bged-slot"><option value="desktop">Desktop</option><option value="mobile">Phone</option></select></label>
     <span class="mut" id="bged-hint"></span>
@@ -14,7 +15,7 @@
   </div>
   <div class="row" style="justify-content:space-between">
     <button type="button" class="ghost" id="bged-back" hidden>← Choose another</button><span></span>
-    <span class="row" style="margin:0"><button type="button" class="ghost" id="bged-cancel">Cancel</button><button type="button" id="bged-ok">Set as background</button></span>
+    <span class="row" style="margin:0"><button type="button" class="ghost" id="bged-cancel">Cancel</button><button type="button" id="bged-ok" disabled>Set as background</button></span>
   </div>
 </div></dialog>
 <style>
@@ -61,11 +62,11 @@ if(!drag.h){R.x=Math.min(Math.max(0,o.x+e.clientX-drag.px),W-o.w);R.y=Math.min(M
 const ax=drag.h.includes('w')?o.x+o.w:o.x,ay=drag.h.includes('n')?o.y+o.h:o.y;
 const px=Math.min(Math.max(0,e.clientX-drag.bx),W),py=Math.min(Math.max(0,e.clientY-drag.by),H);
 const east=px>=ax,south=py>=ay;let w=Math.abs(px-ax),h=Math.abs(py-ay);const q=r();
-if(q){w=Math.min(w,east?W-ax:ax);h=Math.min(h,south?H-ay:ay);if(w/h>q)w=h*q;else h=w/q}
-w=Math.max(w,MIN);h=Math.max(h,MIN);R={x:east?ax:ax-w,y:south?ay:ay-h,w,h};
+if(q){w=Math.min(W,H*q,Math.max(MIN,MIN*q,Math.min(w,h*q)));h=w/q}
+else{w=Math.max(w,MIN);h=Math.max(h,MIN)}R={x:east?ax:ax-w,y:south?ay:ay-h,w,h};
 R.x=Math.max(0,Math.min(R.x,W-R.w));R.y=Math.max(0,Math.min(R.y,H-R.h));draw()});
 ['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,()=>{drag=null}));
-function close(){dlg.close();if(opts.revoke)URL.revokeObjectURL(img.src)}
+function close(){dlg.close()}
 $('bged-cancel').onclick=close;dlg.addEventListener('click',e=>{if(e.target===dlg)close()});
 $('bged-back').onclick=()=>{dlg.close();if(opts.onBack)opts.onBack()};
 $('bged-ok').onclick=()=>{const sx=img.naturalWidth/img.clientWidth;let sxp=0,syp=0,sw=img.naturalWidth,sh=img.naturalHeight;
@@ -77,6 +78,10 @@ close();done('Saving…');
 cv.toBlob(async blob=>{try{await mbUploadBg(slot,blob);done(name+' background set for all your devices.')}
 catch(e){done('Could not save the background: '+e.message)}},'image/jpeg',0.88)};
 window.mbBgEditor={open(src,o){opts=o||{};slotSel.value=opts.slot||(phoneNow()?'mobile':'desktop');
-$('bged-back').hidden=!opts.onBack;img.onload=()=>forSlot();img.src=src;dlg.showModal();if(img.complete&&img.naturalWidth)forSlot()}};
+$('bged-ok').disabled=true;$('bged-error').hidden=true;crop.hidden=true;
+if(opts.revoke)dlg.addEventListener('close',()=>URL.revokeObjectURL(src),{once:true});
+$('bged-back').hidden=!opts.onBack;img.onload=()=>{forSlot();$('bged-ok').disabled=false};
+img.onerror=()=>{$('bged-error').hidden=false;$('bged-ok').disabled=true};
+img.src=src;dlg.showModal();if(img.complete&&img.naturalWidth)img.onload()}};
 })();
 </script>
