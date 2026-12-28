@@ -11,3 +11,7 @@
 .newsbox span{display:block;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
 .newstoast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:26;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 24px);padding:10px 12px 10px 18px;border-radius:999px;background:var(--card);color:var(--fg);border:1px solid var(--line);box-shadow:0 12px 36px #0007;font-size:14.5px}
 .newstoast button{padding:6px 14px;font-size:13.5px}
+.newsbox a.all{margin-bottom:6px;background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.newn{min-width:18px;padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--danger) 82%,#000);color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center}
+.newn[hidden]{display:none}.side .newn{margin-left:auto}.fchip .newn{margin-left:6px;display:inline-block}.fchip .newn[hidden]{display:none}
+html.side-min .side .newn{position:absolute;margin:-16px 0 0 14px}

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **New posts**: one list with everything your scrapes saved since you last opened it, in the sidebar, in the buttons on
+  phones and at the top of the bell. It stays until there is something newer.
+- **Auto rescans catch up**: one that reached its post limit, was stopped, or lost the connection goes back for the posts it
+  didn't get to (for up to a week). Before, those posts were never saved.
+- **Big galleries are saved whole**: up to 200 files per post (it was 40, without a word).
+- Fixed: pictures shown only as a small preview linking to the full size were left out; relative links broke after a
+  redirect; an old pinned post shown twice could end a scrape by date; stopping a rescan hid its failure warning. A
+  redirect to a page that robots.txt forbids is no longer followed.
 - **Easier to read**: tag chips, tag types and red buttons have enough contrast in light and dark, whatever colour a
   type has. Long tags wrap or end in "…" instead of running off a phone's screen.
 - **Times in your own time zone** on posts, the Bin, Stats and the bookmark page (they were shown in UTC).

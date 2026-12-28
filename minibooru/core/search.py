@@ -49,7 +49,7 @@ def parse_query(q: str):
     for tok in q.split():
         if tok.startswith("-") and len(tok) > 1:
             exc.append(tok[1:])
-        elif ":" in tok and tok.split(":", 1)[0] in ("type", "title", "res", "run"):
+        elif ":" in tok and tok.split(":", 1)[0] in ("type", "title", "res", "run", "new"):
             k, v = tok.split(":", 1)
             flt[k] = v
         else:
@@ -74,6 +74,12 @@ SORT_LABELS = {"new": "Newest first", "old": "Oldest first", "big": "Biggest fil
 # res:<band> in a search: by the shorter side of the post's first picture or video, the same bands as on Stats
 RES_BANDS = {"480p": ("up to 480p", 1, 480), "720p": ("720p", 481, 720), "1080p": ("1080p", 721, 1080),
              "1440p": ("1440p", 1081, 1440), "4k": ("4K", 1441, 2160), "8k": ("above 4K", 2161, 10 ** 6)}
+
+
+def new_since(q: str) -> str:
+    """The moment in a new:<date>_<time> search, as the database writes it; '' if there is none or it isn't a time."""
+    m = re.fullmatch(r"(\d{4}-\d\d-\d\d)_(\d\d:\d\d:\d\d)", parse_query(q)[2].get("new", ""))
+    return f"{m[1]} {m[2]}" if m else ""
 
 
 def _like(text: str) -> str:
@@ -120,6 +126,13 @@ def _filters(c, q: str, view: str = "all", src: str = "all"):
                       (int(flt["run"]) if flt["run"].isdecimal() and len(flt["run"]) < 16 else -1,)).fetchone()
         where.append("p.created BETWEEN ? AND ? AND p.id IN (SELECT post_id FROM scraped WHERE status<>'bookmark')" if r else "0")
         args += [r["started"], r["finished"]] if r else []
+    if "new" in flt:          # what the scrapes saved since a moment (the New posts list): new:2026-12-28_13:05:22
+        since = new_since(q)
+        first = c.execute("SELECT MIN(started) FROM scrape_runs WHERE new > 0 AND finished > ?", (since,)).fetchone()[0] if since else None
+        # CASE: only posts young enough are looked up among the runs, or 50,000+ posts would each be
+        where.append("CASE WHEN p.created >= ? THEN EXISTS(SELECT 1 FROM scrape_runs r WHERE r.new > 0 AND r.finished > ? AND p.created"
+                     " BETWEEN r.started AND r.finished) ELSE 0 END AND p.id IN (SELECT post_id FROM scraped WHERE status<>'bookmark')" if first else "0")
+        args += [first, since] if first else []
     if flt.get("title"):
         where.append("p.title LIKE ?")
         args.append(f"%{flt['title']}%")

@@ -30,7 +30,8 @@ of the ones they care about, on their own computer, without running a database s
 - **Scraper that works on many sites.** No site is built in: it finds posts, titles, tags and media on its own, with
   CSS selectors as a fallback. Run it once, start from any page, stop at a date or a count, or let it rescan on a
   timer. You can also save a single post from its URL.
-- **A bell for new posts.** It counts what your scrapes saved since you last looked, and shows just those posts.
+- **New posts.** One list with everything your scrapes saved since you last opened it, and a bell that says when there is
+  more and which scrape it came from.
 - **A clean-up crew.** Untagged posts one at a time (type, Enter, next), look-alike pictures side by side with one key to
   keep the better copy, and tags or whole posts changed, merged or deleted many at once.
 - **Nothing is gone by accident.** Deleted posts wait in a Bin for 30 days with their pictures and tags. The app warns

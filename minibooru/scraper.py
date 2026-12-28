@@ -111,6 +111,8 @@ class Options:
     media: str = ""
     date: str = ""                  # optional CSS selector for the element holding the upload date
     stop_on_known: bool = False     # auto-rescan mode: stop the run at the first post that is already saved
+    gap_since: str = ""             # ... unless it was saved at or after this time: an earlier rescan was cut short then, so
+                                    # posts it didn't get to are still further down (watcher.run_watch)
     until: str = ""                 # 'YYYY-MM-DD': stop once posts are older than this (used instead of the post count)
     cancel: threading.Event | None = None   # set() to stop the run as soon as possible
     kind: str = "manual"            # 'manual' or 'auto', recorded in the run history
@@ -204,6 +206,8 @@ class Fetcher:
                     cur = urljoin(cur, r.headers.get("location", ""))
                     r.close()
                     hops += 1
+                    if not stream and not url.endswith("/robots.txt") and not self.allowed(cur):
+                        raise ScrapeError(f"robots.txt disallows {cur}")
                     continue
                 break
             last = attempt == ATTEMPTS - 1
@@ -257,7 +261,14 @@ class Fetcher:
         r = self._request(url)
         if r.status_code != 200:
             raise ScrapeError(f"HTTP {r.status_code} for {url}")
-        return BeautifulSoup(r.text, "html.parser")
+        soup = BeautifulSoup(r.text, "html.parser")
+        soup.final_url = str(r.url)       # after redirects: relative links on the page start from here
+        return soup
+
+    @staticmethod
+    def base(soup, url: str) -> str:
+        """The address relative links of a page start from."""
+        return vars(soup).get("final_url") or url
 
     def download(self, url: str, dest_dir: Path) -> Path:
         for attempt in range(DOWNLOAD_TRIES):
@@ -599,7 +610,7 @@ def find_media(soup: BeautifulSoup, base: str, opt: Options) -> str | None:
 
 NOT_CONTENT = re.compile(r"related|recommend|sidebar|comment|widget|avatar|author|profile|logo|header|footer|menu|navbar|advert|\bads?\b",
                          re.I)
-MAX_PER_POST = 40
+MAX_PER_POST = 200          # a safety cap; the log says when a post reaches it
 
 
 def _media_candidates(img):
@@ -653,8 +664,7 @@ def find_all_media(soup: BeautifulSoup, base: str, opt: Options, post_url: str =
             continue
         w = int(img["width"]) if str(img.get("width", "")).isdigit() else 0
         h = int(img["height"]) if str(img.get("height", "")).isdigit() else 0
-        if (w and w < 120) or (h and h < 120):
-            continue
+        small = (w and w < 120) or (h and h < 120)
         link = img.find_parent("a", href=True)
         if link:
             href = urljoin(base, link["href"]).split("#")[0]
@@ -662,6 +672,10 @@ def find_all_media(soup: BeautifulSoup, base: str, opt: Options, post_url: str =
                 src = link["href"]            # thumbnail wrapped in a link to the full-size file
             elif href not in ("", post_url, base) and urlparse(href).netloc == urlparse(base).netloc:
                 continue                       # link to another page on the site = a related post
+            elif small:
+                continue
+        elif small:                            # an icon; a small picture that links to the big one is kept above
+            continue
         add(src)
     if not out:
         single = find_media(soup, base, opt)
@@ -681,7 +695,7 @@ def _listing_cards(f, page_url, page_no, first, opt, seen_posts, log):
             log("  no more pages")
             return None
         raise
-    cards = [cd for cd in parse_listing(soup, page_url, opt) if cd.url not in seen_posts]
+    cards = [cd for cd in parse_listing(soup, Fetcher.base(soup, page_url), opt) if cd.url not in seen_posts]
     log(f"  found {len(cards)} new post cards")
     if not cards:
         log("  end of listing" if page_no > first else "  none found: try the advanced selectors (card/title)"
@@ -713,9 +727,10 @@ def _scrape_card(c, f, card, opt, stats, log, older):
         stats["filtered"] += 1
         return older, False
     stats["matched"] += 1
-    if c.execute("SELECT 1 FROM scraped s JOIN posts p ON p.id=s.post_id WHERE s.post_url=?", (card.url,)).fetchone():
+    known = c.execute("SELECT s.at FROM scraped s JOIN posts p ON p.id=s.post_id WHERE s.post_url=?", (card.url,)).fetchone()
+    if known:
         stats["already"] += 1
-        if opt.stop_on_known:
+        if opt.stop_on_known and not (opt.gap_since and known[0] >= opt.gap_since):
             stats["stopped"] = 1
             log("  reached a post that is already saved: stopping, the rest is older")
             return older, True
@@ -736,9 +751,13 @@ def _scrape_card(c, f, card, opt, stats, log, older):
             raise
         stats["error"] += 1
         log(f"  skipped: {e}")
+        if isinstance(e, Unfinished):
+            stats["unfinished"] = stats.get("unfinished", 0) + 1
     except (httpx.HTTPError, ValueError, ConnectionError) as e:
         stats["error"] += 1
         log(f"  skipped: {e or type(e).__name__}")
+        if isinstance(e, (httpx.TransportError, ConnectionError)):
+            stats["unfinished"] = stats.get("unfinished", 0) + 1
     finally:
         f.in_post = False
     c.commit()
@@ -772,6 +791,7 @@ def scrape(c, url: str, opt: Options, log=print) -> dict:
         for page_no in range(first, first + opt.pages):
             if stats["new"] + stats["duplicate"] >= opt.limit:
                 log(f"Reached the limit of {opt.limit} imported posts: stopping.")
+                stats["stopped"] = 3
                 break
             if not page_url:
                 log("No next page found: stopping.")
@@ -789,6 +809,8 @@ def scrape(c, url: str, opt: Options, log=print) -> dict:
                     raise Cancelled("stopped by you")
                 if stats["new"] + stats["duplicate"] >= opt.limit:
                     break
+                if card.url in seen_posts:      # the same post twice on one page (a phone and a desktop copy)
+                    continue
                 seen_posts.add(card.url)
                 stats["seen"] += 1
                 older, stop = _scrape_card(c, f, card, opt, stats, log, older)
@@ -796,7 +818,7 @@ def scrape(c, url: str, opt: Options, log=print) -> dict:
                     break
             if stats["stopped"]:
                 break
-            page_url = find_next(soup, page_url) or guess_next(page_url)
+            page_url = find_next(soup, Fetcher.base(soup, page_url)) or guess_next(page_url)
         else:
             log(f"Reached the safety cap of {opt.pages} listing pages: stopping. Run it again to continue further back.")
     except Cancelled:
@@ -804,6 +826,7 @@ def scrape(c, url: str, opt: Options, log=print) -> dict:
         log("Stopped by you.")
     except ScrapeError as e:
         stats["error"] += 1
+        stats["stopped"] = 4
         log(f"Stopped: {e}")
     except httpx.TransportError as e:   # can't reach the site at all (offline?): record the run, then tell the caller
         stats["error"] += 1
@@ -811,6 +834,7 @@ def scrape(c, url: str, opt: Options, log=print) -> dict:
         offline = e
     except Exception as e:   # anything unexpected still ends the run cleanly and lands in History
         stats["error"] += 1
+        stats["stopped"] = 4
         log(f"Stopped by an unexpected error: {type(e).__name__}: {e}")
     finally:
         f.client.close()
@@ -913,11 +937,14 @@ def _import_post(c, f: Fetcher, card: Card, opt: Options, stats: dict, log, soup
     else:
         soup = soup if soup is not None else f.page(card.url)
         scope = soup.find("article") or soup.find("main") or soup
-        media = find_all_media(soup, card.url, opt, card.url)
+        base = Fetcher.base(soup, card.url)
+        media = find_all_media(soup, base, opt, card.url)
+        if len(media) >= MAX_PER_POST:
+            log(f"  a very big post: only its first {MAX_PER_POST} files are saved")
         posted = find_posted(soup.find("article") or soup.find("main") or soup, soup, opt.date) or posted
         if _too_old(posted, opt.until):
             raise TooOld(posted)
-        page_tags, trusted = _tag_links(soup.find("article") or soup.find("main") or soup, card.url, card.url, opt.tag)
+        page_tags, trusted = _tag_links(soup.find("article") or soup.find("main") or soup, base, base, opt.tag)
         if trusted:
             page_found = page_tags
         else:
@@ -981,6 +1008,7 @@ def _import_post(c, f: Fetcher, card: Card, opt: Options, stats: dict, log, soup
             log(f"  post has {len(media)} files, {extra} extra saved")
     stats[status] += 1
     if unfinished:
+        stats["unfinished"] = stats.get("unfinished", 0) + 1
         log("  not marked as finished: the missing file(s) are tried again next time")
     else:
         c.execute("INSERT OR REPLACE INTO scraped(post_url, post_id, status) VALUES (?,?,'imported')", (card.url, pid))

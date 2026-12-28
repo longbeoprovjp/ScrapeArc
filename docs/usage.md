@@ -29,6 +29,13 @@ windows keep the ☰ menu at the top right instead.
 search together with the filter and sort you picked, and every computer you use shows it. Hover over one and press ✕
 to remove it; your posts are kept.
 
+## New posts
+
+**New posts** (sidebar, or **New** in the row of buttons on a phone) shows everything your scrapes saved since you last
+opened that list, with a count next to it. The list stays the same until there is something newer, so you can go in and
+out of posts, reload, or open it on another device; the next list starts where this one ended. Add words to the search
+to look within it. The first list covers the last 7 days. Your own uploads and bookmarked posts aren't in it.
+
 ## The bell
 
 The number on 🔔 is how many posts your scrapes saved since you last opened it. Click it for the list of scrapes, and

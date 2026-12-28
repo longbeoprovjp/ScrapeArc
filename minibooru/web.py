@@ -189,6 +189,12 @@ def create_app(scheduler: bool = False) -> FastAPI:
         with core.connect() as c:
             return core.saved_searches(c)
 
+    def new_posts():
+        with core.connect() as c:
+            return core.new_posts(c)
+
+    tpl.env.globals["new_posts"] = new_posts                # the count next to New posts
+    tpl.env.globals["new_since"] = core.new_since
     tpl.env.globals["saved_searches"] = saved_searches      # the sidebar (_side.html)
     tpl.env.globals["search_link"] = core.search_link
     tpl.env.globals["side_views"] = core.VIEWS

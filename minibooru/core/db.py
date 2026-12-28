@@ -158,6 +158,7 @@ def connect(data=None):
                             ("watches", "date", "TEXT NOT NULL DEFAULT ''"),
                             ("watches", "until", "TEXT NOT NULL DEFAULT ''"),     # stop at this date (YYYY-MM-DD), '' = use post count
                             ("watches", "fails", "INTEGER NOT NULL DEFAULT 0"),    # failing auto rescans in a row
+                            ("watches", "gap_since", "TEXT NOT NULL DEFAULT ''"),  # set while posts are still missing after a rescan that was cut short
                             ("watches", "fail_since", "TEXT NOT NULL DEFAULT ''"), # UTC time of the first of those
                             ("scrape_runs", "kind", "TEXT NOT NULL DEFAULT 'manual'"),
                             ("posts", "posted", "TEXT"),                           # upload time on the source site (UTC)
