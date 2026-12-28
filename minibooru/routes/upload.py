@@ -49,8 +49,11 @@ def register(app, ctx):
         empty = ["(no name)" for k, v in form.multi_items() if k == "files" and not hasattr(v, "read")]  # nameless empty slot
         with core.connect() as c, tempfile.TemporaryDirectory() as tmp:
             into = str(form.get("into", ""))
-            if together and into.isdigit() and c.execute("SELECT 1 FROM posts WHERE id=?", (int(into),)).fetchone():
-                pid = int(into)
+            if together and into:
+                row = c.execute("SELECT id FROM posts WHERE id=?", (into,)).fetchone() if into.isdigit() else None
+                if not row:
+                    raise HTTPException(404, "The post these files belong to is gone (deleted meanwhile?). Nothing from this part was added.")
+                pid = row[0]
             for i, f in enumerate(parts):
                 dest = Path(tmp) / str(i) / (Path(f.filename or "").name or "upload")
                 dest.parent.mkdir()

@@ -54,12 +54,20 @@ def run(c, args):
                "--download-archive", str(DATA / "gallerydl-archive.sqlite3")]
         if args.cookies:
             cmd += ["--cookies", args.cookies]
-        subprocess.run(cmd + [args.url], check=False)
+        result = subprocess.run(cmd + [args.url], check=False)
+        if getattr(result, "returncode", 0) != 0:
+            stats["error"] += 1
         for f in sorted(Path(tmp).rglob("*")):
             if f.suffix.lower() not in MEDIA:
                 continue
             sidecar = f.with_name(f.name + ".json")
-            meta = json.loads(sidecar.read_text()) if sidecar.exists() else {}
+            try:
+                meta = json.loads(sidecar.read_text()) if sidecar.exists() else {}
+                if not isinstance(meta, dict):
+                    raise ValueError("expected a JSON object")
+            except (OSError, ValueError):
+                stats["error"] += 1
+                continue
             texts = [str(dig(meta, k) or "") for k in args.title_field]
             if args.keyword and not keyword_match(" ".join(texts), args.keyword):
                 stats["filtered"] += 1

@@ -109,7 +109,7 @@ def set_tag_types(c, names) -> None:
     have = set(type_names(c))
     for n in names:
         if clean_type_name(n) not in have:
-            add_type(c, n)
+            have.add(add_type(c, n))
 
 
 # Scraped tags can be typed by their position in the post's tag list (many sites list them in a fixed order,
