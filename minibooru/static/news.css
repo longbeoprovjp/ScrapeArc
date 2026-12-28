@@ -14,4 +14,7 @@
 .newsbox a.all{margin-bottom:6px;background:color-mix(in srgb,var(--acc) 14%,var(--card))}
 .newn{min-width:18px;padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--danger) 82%,#000);color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center}
 .newn[hidden]{display:none}.side .newn{margin-left:auto}.fchip .newn{margin-left:6px;display:inline-block}.fchip .newn[hidden]{display:none}
+/* New posts: the dot on a post you haven't seen, and the bar above the list */
+.cell[data-new]::after{content:"";position:absolute;z-index:1;top:-4px;left:-4px;width:12px;height:12px;border-radius:50%;background:var(--acc);border:2px solid var(--bg);pointer-events:none}
+.newbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.newbar>span{flex:1 1 230px}.newbar form{margin:0}.newbar label{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.newbar select{max-width:100%}
 html.side-min .side .newn{position:absolute;margin:-16px 0 0 14px}

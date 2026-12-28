@@ -2,6 +2,8 @@
 
 import re
 
+from .news import from_scrapes
+from .settings import get_setting
 from .tags import lookup_tag, UPLOAD_TAG
 
 
@@ -76,9 +78,9 @@ RES_BANDS = {"480p": ("up to 480p", 1, 480), "720p": ("720p", 481, 720), "1080p"
              "1440p": ("1440p", 1081, 1440), "4k": ("4K", 1441, 2160), "8k": ("above 4K", 2161, 10 ** 6)}
 
 
-def new_since(q: str) -> str:
-    """The moment in a new:<date>_<time> search, as the database writes it; '' if there is none or it isn't a time."""
-    m = re.fullmatch(r"(\d{4}-\d\d-\d\d)_(\d\d:\d\d:\d\d)", parse_query(q)[2].get("new", ""))
+def new_at(q: str) -> str:
+    """When the New posts list of a new:<date>_<time> search was opened; '' if there is none or it isn't a time."""
+    m = re.fullmatch(r"(\d{4}-\d\d-\d\d)_(\d\d:\d\d:\d\d(\.\d{1,3})?)", parse_query(q)[2].get("new", ""))
     return f"{m[1]} {m[2]}" if m else ""
 
 
@@ -126,13 +128,11 @@ def _filters(c, q: str, view: str = "all", src: str = "all"):
                       (int(flt["run"]) if flt["run"].isdecimal() and len(flt["run"]) < 16 else -1,)).fetchone()
         where.append("p.created BETWEEN ? AND ? AND p.id IN (SELECT post_id FROM scraped WHERE status<>'bookmark')" if r else "0")
         args += [r["started"], r["finished"]] if r else []
-    if "new" in flt:          # what the scrapes saved since a moment (the New posts list): new:2026-12-28_13:05:22
-        since = new_since(q)
-        first = c.execute("SELECT MIN(started) FROM scrape_runs WHERE new > 0 AND finished > ?", (since,)).fetchone()[0] if since else None
-        # CASE: only posts young enough are looked up among the runs, or 50,000+ posts would each be
-        where.append("CASE WHEN p.created >= ? THEN EXISTS(SELECT 1 FROM scrape_runs r WHERE r.new > 0 AND r.finished > ? AND p.created"
-                     " BETWEEN r.started AND r.finished) ELSE 0 END AND p.id IN (SELECT post_id FROM scraped WHERE status<>'bookmark')" if first else "0")
-        args += [first, since] if first else []
+    if "new" in flt:          # the New posts list as it was when opened: new:2026-12-28_13:05:22.123
+        at = new_at(q)
+        sql, more = from_scrapes(c, get_setting(c, "new_base", ""), at) if at else ("0", [])
+        where.append(f"(p.seen_at IS NULL OR p.seen_at >= ?) AND {sql}")
+        args += [at] + more
     if flt.get("title"):
         where.append("p.title LIKE ? ESCAPE '\\'")
         args.append(f"%{_like(flt['title'])}%")

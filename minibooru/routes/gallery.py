@@ -52,6 +52,8 @@ def register(app, ctx):
             p = c.execute("SELECT * FROM posts WHERE id=?", (pid,)).fetchone()
             if not p:
                 raise HTTPException(404)
+            if not p["seen_at"]:
+                core.see_posts(c, [pid])
             tags = core.post_tags(c, pid)
             files = core.post_files(c, pid)
             dups = c.execute("""SELECT o.*, d.dist FROM dup_flags d JOIN posts o ON o.id = CASE WHEN d.a=? THEN d.b ELSE d.a END

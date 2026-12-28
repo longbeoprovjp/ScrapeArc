@@ -10,10 +10,30 @@ from .. import core
 def register(app, ctx):
     @app.get("/new")
     def new_list():
-        """The posts the scrapes saved since this list was last opened."""
+        """The posts the scrapes saved that you haven't seen yet."""
         with core.connect() as c:
             q = core.open_new_posts(c)
         return RedirectResponse("/?" + urlencode({"q": q}), 303)
+
+    @app.post("/new/seen")
+    def new_seen(ids: list[int] = Form([])):
+        """Posts you scrolled past (static/news.js); answers with how many are left."""
+        with core.connect() as c:
+            core.see_posts(c, ids[:500])
+            return {"list": core.new_posts(c), "unread": core.unread_posts(c)}
+
+    @app.post("/new/all")
+    def new_all(upto: str = Form(...)):
+        with core.connect() as c:
+            core.see_all_new(c, upto)
+        return RedirectResponse("/new", 303)
+
+    @app.post("/new/rule")
+    def new_rule(rule: str = Form(...)):
+        if rule in core.SEEN_RULES:
+            with core.connect() as c:
+                core.set_setting(c, "seen_rule", rule)
+        return RedirectResponse("/new", 303)
 
     @app.get("/news")
     def news():

@@ -1,5 +1,6 @@
 """The bell: which scrapes count as new, what it links to, and when the number goes away."""
 import itertools
+import re
 
 from PIL import Image
 
@@ -86,47 +87,76 @@ def test_the_list_needs_the_login(cl, monkeypatch):
 
 
 def ids_on(page):
-    import re
     return {int(x) for x in re.findall(r'aria-label="Select post (\d+)"', page)}
 
 
-def test_the_new_posts_list_holds_everything_since_it_was_last_opened(cl, tmp_path):
+def new_ids(text):
+    return {int(x) for x in re.findall(r'data-new="(\d+)"', text)}
+
+
+def start_2020(c):
+    for k in ("news_seen", "new_base"):
+        core.set_setting(c, k, "2020-01-01 12:00:00")
+
+
+def test_a_post_is_new_until_you_have_seen_it(cl, tmp_path):
     with core.connect() as c:
-        core.set_setting(c, "news_seen", "2020-01-01 00:00:00")
-        core.set_setting(c, "new_upto", "2020-01-01 12:00:00")
+        start_2020(c)
         old = run(c, tmp_path, 1, "2020-01-01 10:00:00", "2020-01-01 10:01:00")
-        a = run(c, tmp_path, 2, "2020-01-02 10:00:00", "2020-01-02 10:01:00")
+        a = run(c, tmp_path, 3, "2020-01-02 10:00:00", "2020-01-02 10:01:00")
         b = run(c, tmp_path, 1, "2020-01-03 10:00:00", "2020-01-03 10:01:00", kind="manual")
         run(c, tmp_path, 1, "2020-01-02 10:00:30", "", status="bookmark")          # saved by hand meanwhile
         between = run(c, tmp_path, 1, "2020-01-02 18:00:00", "", status="upload")    # no scrape ran then
-    assert cl.get("/news").json()["list"] == 3
-    cl.post("/news/seen", data={"upto": "9999"})                                    # a look at the bell doesn't empty the list
-    r = cl.get("/news").json()
-    assert (r["unread"], r["list"]) == (0, 3)
-    assert ">3</i>" in cl.get("/").text
+    assert cl.get("/news").json()["list"] == 4 and ">4</i>" in cl.get("/").text
+    assert new_ids(cl.get("/").text) == set(a + b)                                   # the dots, in every list
     page = cl.get("/new")
-    assert page.url.query == b"q=new%3A2020-01-01_12%3A00%3A00"
-    assert ids_on(page.text) == set(a + b) and not ids_on(page.text) & set(old + between)
-    assert 'data-utc="2020-01-01 12:00:00"' in page.text
-    assert cl.get("/news").json()["list"] == 0
-    assert ids_on(cl.get("/new").text) == set(a + b)                                # opened again: the same list
+    assert ids_on(page.text) == new_ids(page.text) == set(a + b) and not ids_on(page.text) & set(old + between)
+    assert cl.get("/news").json()["list"] == 4                                       # opening the list isn't seeing its posts
+    r = cl.post("/new/seen", data={"ids": a[:2]})                                    # scrolled past two
+    assert r.json() == {"list": 2, "unread": 0}
+    again = cl.get(str(page.url)).text                                               # the open list keeps them (reload, next page, Back) ...
+    assert ids_on(again) == set(a + b) and new_ids(again) == {a[2], b[0]}
+    cl.get(f"/post/{a[2]}")                                                          # opening one counts too
+    assert ids_on(cl.get("/new").text) == set(b)                                     # ... the next one doesn't
     with core.connect() as c:
         newer = run(c, tmp_path, 1, "2020-01-04 10:00:00", "2020-01-04 10:01:00")
-    assert ids_on(cl.get("/new").text) == set(newer)                                # the next one starts where it ended
+    assert ids_on(cl.get("/new").text) == set(b + newer)
+    cl.get(f"/post/{old[0]}")
+    assert cl.post("/new/seen", data={"ids": [999999]}).json()["list"] == 2
 
 
-def test_opening_the_list_also_clears_the_bell(cl, tmp_path):
+def test_mark_all_as_seen_leaves_what_came_later(cl, tmp_path):
     with core.connect() as c:
-        for k in ("news_seen", "new_upto"):
-            core.set_setting(c, k, "2020-01-01 00:00:00")
-        run(c, tmp_path, 2, "2020-01-02 10:00:00", "2020-01-02 10:01:00")
+        start_2020(c)
+        run(c, tmp_path, 3, "2020-01-02 10:00:00", "2020-01-02 10:01:00")
+    upto = re.search(r'name="upto" value="([^"]+)"', cl.get("/new").text)[1]
+    with core.connect() as c:
+        late = run(c, tmp_path, 1, "2020-01-02 11:00:00", "2099-01-01 00:00:00")
+    assert ids_on(cl.post("/new/all", data={"upto": upto}).text) == set()            # that scrape ends after this list, too
+    assert cl.get("/news").json()["list"] == 1 and new_ids(cl.get("/").text) == set(late)
+
+
+def test_you_choose_what_counts_as_seen(cl, tmp_path):
+    assert 'data-seen="scroll"' in cl.get("/").text
+    page = cl.post("/new/rule", data={"rule": "open"}).text
+    assert 'data-seen="open"' in page and '<option value="open" selected>' in page
+    cl.post("/new/rule", data={"rule": "sideways"})
+    assert 'data-seen="open"' in cl.get("/").text
+
+
+def test_the_bell_counts_only_what_you_have_not_seen(cl, tmp_path):
+    with core.connect() as c:
+        start_2020(c)
+        a = run(c, tmp_path, 3, "2020-01-02 10:00:00", "2020-01-02 10:01:00")
+    assert cl.get("/news").json()["unread"] == 3
+    assert cl.post("/new/seen", data={"ids": a[:2]}).json() == {"list": 1, "unread": 1}
     cl.get("/new")
     assert cl.get("/news").json()["unread"] == 0
 
 
 def test_an_empty_or_odd_new_list(cl):
     page = cl.get("/new").text
-    assert "Nothing new since" in page and "Nothing here yet" not in page and "Let's fill your archive" not in page
+    assert "all caught up" in page and "Nothing here yet" not in page and "Let's fill your archive" not in page
     for q in ("new:", "new:yesterday", "new:2020-01-01", "new:2020-01-01_10:00:00%27--"):
         assert cl.get(f"/?q={q}").status_code == 200
     with core.connect() as c:
@@ -135,13 +165,35 @@ def test_an_empty_or_odd_new_list(cl):
 
 def test_new_list_works_with_tags_and_prev_next(cl, tmp_path):
     with core.connect() as c:
-        core.set_setting(c, "new_upto", "2020-01-01 00:00:00")
+        start_2020(c)
         ids = run(c, tmp_path, 3, "2020-01-02 10:00:00", "2020-01-02 10:01:00")
         run(c, tmp_path, 1, "2019-01-02 10:00:00", "2019-01-02 10:01:00")
         q = core.open_new_posts(c)
         core.set_tags(c, ids[1], ["cat"])
         assert [r["id"] for r in core.search(c, q + " cat")[0]] == [ids[1]]
-        assert core.neighbors(c, ids[0], q) == (ids[1], None)
+        core.see_posts(c, ids)
+        assert core.neighbors(c, ids[0], q) == (ids[1], None)                        # Next still works after seeing them
+
+
+def test_an_update_goes_on_from_the_earlier_list(cl):
+    with core.connect() as c:
+        c.execute("DELETE FROM settings WHERE key='new_base'")
+        core.set_setting(c, "new_from", "2026-12-01 10:00:00")
+        core.start_news(c)
+        assert core.get_setting(c, "new_base") == "2026-12-01 10:00:00"
+
+
+def test_a_post_from_the_bin_stays_seen(cl, tmp_path):
+    with core.connect() as c:
+        start_2020(c)
+        a = run(c, tmp_path, 2, "2020-01-02 10:00:00", "2020-01-02 10:01:00")
+        core.see_posts(c, a[:1])
+        for i in a:
+            core.delete_post(c, i)
+        assert core.new_posts(c) == 0
+        for (t,) in c.execute("SELECT id FROM trash").fetchall():
+            core.restore_post(c, t)
+        assert core.new_posts(c) == 1
 
 
 def test_the_new_list_needs_the_login(cl, monkeypatch):

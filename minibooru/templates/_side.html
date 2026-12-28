@@ -24,14 +24,14 @@
 <aside class="side" aria-label="Sidebar">
 <div class="sg" id="side-library"><h4>Library</h4>
 {% for k, label in side_views.items() %}{{ item('/' if k == 'all' else '/?view=' ~ k, 'fav' if k.startswith('fav') else k, label, cur == k) }}
-{% if k == 'all' %}<a href="/new" title="What your scrapes saved since you last opened this list"{% if path == '/' and new_since(qp.get('q', '')) %} class="on" aria-current="page"{% endif %}>{{ ic('new') }}<span>New posts</span>{% set new_n = new_posts() %}<i class="newn"{% if not new_n %} hidden{% endif %}>{{ new_n if new_n < 1000 else '999+' }}</i></a>{% endif %}
+{% if k == 'all' %}<a href="/new" title="What your scrapes saved that you haven't seen yet"{% if path == '/' and new_at(qp.get('q', '')) %} class="on" aria-current="page"{% endif %}>{{ ic('new') }}<span>New posts</span>{% set new_n = new_posts() %}<i class="newn"{% if not new_n %} hidden{% endif %}>{{ new_n if new_n < 1000 else '999+' }}</i></a>{% endif %}
 {% endfor %}
 {% set saved = saved_searches() %}{% set here = search_link(qp) if path == '/' and qp.get('q') else '' %}
 </div><div class="sg" id="side-saved"><h4>Saved searches</h4>
-{% if not saved and (not here or new_since(qp.get('q', ''))) %}<p class="svhint">Search for something, then save it here.</p>{% endif %}
+{% if not saved and (not here or new_at(qp.get('q', ''))) %}<p class="svhint">Search for something, then save it here.</p>{% endif %}
 {% for s in saved %}<div class="sv">{{ item(s.url, 'search', s.name, s.url == here) }}<form action="/searches/delete" method="post" onsubmit="return confirm(this.dataset.ask)" data-ask="Remove the saved search “{{ s.name }}”? Posts are kept."><input type="hidden" name="url" value="{{ s.url }}"><input type="hidden" name="next" value="{{ path }}{% if qp %}?{{ qp }}{% endif %}"><button title="Remove this saved search" aria-label="Remove {{ s.name }}">✕</button></form></div>
 {% endfor %}
-{% if here and not new_since(qp.get('q', '')) and here not in saved|map(attribute='url') %}<form class="svnew" action="/searches/save" method="post"><input type="hidden" name="url" value="{{ here }}"><input name="name" maxlength="40" required value="{{ qp.get('q')[:40] }}" aria-label="Name for this search"><button>Save</button></form>{% endif %}
+{% if here and not new_at(qp.get('q', '')) and here not in saved|map(attribute='url') %}<form class="svnew" action="/searches/save" method="post"><input type="hidden" name="url" value="{{ here }}"><input name="name" maxlength="40" required value="{{ qp.get('q')[:40] }}" aria-label="Name for this search"><button>Save</button></form>{% endif %}
 </div><div class="sg" id="side-add"><h4>Add</h4>
 {{ item('/scrape', 'scrape', 'Scrape', path.startswith('/scrape')) }}
 {{ item('/clip/bookmarklet', 'clip', 'Save button', path == '/clip/bookmarklet') }}

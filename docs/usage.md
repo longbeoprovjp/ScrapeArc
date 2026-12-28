@@ -31,14 +31,23 @@ to remove it; your posts are kept.
 
 ## New posts
 
-**New posts** (sidebar, or **New** in the row of buttons on a phone) shows everything your scrapes saved since you last
-opened that list, with a count next to it. The list stays the same until there is something newer, so you can go in and
-out of posts, reload, or open it on another device; the next list starts where this one ended. Add words to the search
-to look within it. The first list covers the last 7 days. Your own uploads and bookmarked posts aren't in it.
+**New posts** (sidebar, or **New** in the row of buttons on a phone) shows what your scrapes saved and you haven't seen
+yet, with a count next to it. A post you haven't seen has a small dot, here and everywhere else in the gallery.
+
+You choose what counts as seen, at the top of the list:
+
+- **scroll past it or open it** (the default): a post is seen once it has gone off the top of the screen, or after
+  2 seconds on the screen.
+- **open it**: scrolling changes nothing, only opening the post does.
+
+This works in every list, not only this one, and is shared by all your devices. The list you have open keeps its posts
+while you scroll, turn pages, reload or come back from a post; open **New posts** again for what is still left. **Mark all
+as seen** empties it. Add words to the search to look within it. It starts with the last 7 days, and your own uploads and
+bookmarked posts aren't in it.
 
 ## The bell
 
-The number on 🔔 is how many posts your scrapes saved since you last opened it. Click it for the list of scrapes, and
+The number on 🔔 is how many posts your scrapes saved since you last opened it, without the ones you have seen since. Click it for the list of scrapes, and
 click one to see just the posts it saved. Your own uploads and posts saved with the bookmark aren't counted. Opening the
 list clears the number on all your devices.
 

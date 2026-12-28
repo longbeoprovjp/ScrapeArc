@@ -15,11 +15,14 @@
   }
   function el(tag, text, cls) { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
 
+  function counts(r) {
+    document.querySelectorAll('.newn').forEach(n => { n.hidden = !r.list; n.textContent = r.list > 999 ? '999+' : r.list; });
+    badge.hidden = !r.unread; badge.textContent = r.unread > 999 ? '999+' : r.unread;
+    const label = r.unread ? posts(r.unread) : 'New posts'; bell.title = label; bell.setAttribute('aria-label', label);
+  }
   async function look() {
     let r; try { const a = await fetch('/news'); if (!a.ok || a.redirected) return; r = await a.json(); } catch (e) { return; }
-    document.querySelectorAll('.newn').forEach(n => { n.hidden = !r.list; n.textContent = r.list > 999 ? '999+' : r.list; });
-    data = r; badge.hidden = !r.unread; badge.textContent = r.unread > 999 ? '999+' : r.unread;
-    const label = r.unread ? posts(r.unread) : 'New posts'; bell.title = label; bell.setAttribute('aria-label', label);
+    data = r; counts(r);
     const late = told && r.runs.filter(x => x.unread && !told.has(x.id)).reduce((n, x) => n + x.new, 0);
     told = new Set([...(told || []), ...r.runs.map(x => x.id)]);
     if (late && !box) toast(late);
@@ -36,14 +39,14 @@
     if (!data || box) return;
     box = el('div', '', 'newsbox'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'New posts'); box.append(el('h3', 'New posts'));
     if (!data.runs.length) box.append(el('p', 'Nothing yet. When a scrape saves posts, it shows up here.'));
-    if (data.list) { const all = el('a', '', 'all'); all.href = '/new'; all.append(el('b', 'Show all ' + posts(data.list)), el('span', 'since you last opened that list')); box.append(all); }
+    if (data.list) { const all = el('a', '', 'all'); all.href = '/new'; all.append(el('b', 'Show all ' + posts(data.list)), el('span', 'that you haven\'t seen yet')); box.append(all); }
     for (const r of data.runs) {
       const a = el('a', '', r.unread ? 'unread' : ''); a.href = '/?q=run:' + r.id;
       a.append(el('b', posts(r.new)), el('span', [r.site, r.words, (r.auto ? 'auto rescan, ' : '') + ago(r.finished)].filter(Boolean).join(' · ')));
       box.append(a);
     }
     document.body.append(box); bell.setAttribute('aria-expanded', 'true');
-    if (data.unread) {
+    if (data.runs.some(r => r.unread)) {
       try { await fetch('/news/seen', { method: 'POST', body: new URLSearchParams({ upto: data.runs[0].finished }) }); } catch (e) { return; }
       look();
     }
@@ -54,4 +57,43 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
   setInterval(() => { if (!document.hidden) look(); }, 60000);
   look();
+
+  /* New posts: a post with a dot has been seen once its middle went above the top of the page, or after 2 seconds on the
+     screen (the last ones can't be scrolled past). Any list counts. With the "open it" rule only opening a post does. */
+  const STAY = 2000, grid = document.getElementById('bulk');
+  if (!grid || grid.dataset.seen !== 'scroll') return;
+  let left = [...grid.querySelectorAll('.cell[data-new]')], out = [], sending = false, frame = 0;
+  const since = new Map(), head = document.querySelector('header');
+  function check() {
+    frame = 0;
+    if (document.hidden) { since.clear(); return; }
+    const top = Math.max(0, head.getBoundingClientRect().bottom), now = Date.now();
+    left = left.filter(cell => {
+      const r = cell.getBoundingClientRect(), mid = r.top + r.height / 2;
+      if (r.height && mid >= top) {
+        if (mid > innerHeight) { since.delete(cell); return true; }
+        if (!since.has(cell)) since.set(cell, now);
+        if (now - since.get(cell) < STAY) return true;
+      } else if (!r.height) return true;
+      out.push(cell.dataset.new); cell.removeAttribute('data-new'); since.delete(cell); return false;
+    });
+  }
+  async function send() {
+    if (!out.length || sending) return;
+    const ids = out; out = []; sending = true;
+    try {
+      const a = await fetch('/new/seen', { method: 'POST', keepalive: true, body: new URLSearchParams(ids.map(i => ['ids', i])) });
+      if (!a.ok || a.redirected) throw 0;
+      const r = await a.json(); if (data) Object.assign(data, r); counts(r);
+    } catch (e) { out.push(...ids); }          // no connection: tried again with the next ones
+    sending = false;
+  }
+  function leave() {                           // going to another page or app: the rest goes along
+    check();
+    if (out.length && navigator.sendBeacon('/new/seen', new URLSearchParams(out.map(i => ['ids', i])))) out = [];
+  }
+  addEventListener('scroll', () => { if (left.length && !frame) frame = requestAnimationFrame(check); }, { passive: true });
+  addEventListener('pagehide', leave);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); });
+  setInterval(() => { if (left.length) check(); send(); }, 700);
 })();

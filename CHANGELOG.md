@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- **New posts**: one list with everything your scrapes saved since you last opened it, in the sidebar, in the buttons on
-  phones and at the top of the bell. It stays until there is something newer.
+- **New posts**: one list with what your scrapes saved and you haven't seen yet, in the sidebar, in the buttons on phones
+  and at the top of the bell. A dot marks new posts in every list. Choose what counts as seen: scrolling past a post, or
+  only opening it.
 - **Auto rescans catch up**: one that reached its post limit, was stopped, or lost the connection goes back for the posts it
   didn't get to (for up to a week). Before, those posts were never saved.
 - **Big galleries are saved whole**: up to 200 files per post (it was 40, without a word).

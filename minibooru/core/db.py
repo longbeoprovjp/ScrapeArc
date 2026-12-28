@@ -161,6 +161,7 @@ def connect(data=None):
                             ("watches", "gap_since", "TEXT NOT NULL DEFAULT ''"),  # set while posts are still missing after a rescan that was cut short
                             ("watches", "fail_since", "TEXT NOT NULL DEFAULT ''"), # UTC time of the first of those
                             ("scrape_runs", "kind", "TEXT NOT NULL DEFAULT 'manual'"),
+                            ("posts", "seen_at", "TEXT"),                          # when you first scrolled past it or opened it (UTC), see New posts
                             ("posts", "posted", "TEXT"),                           # upload time on the source site (UTC)
                             ("posts", "favorite", "INTEGER NOT NULL DEFAULT 0"),
                             ("categories", "pos", "INTEGER NOT NULL DEFAULT 0")):        # order of tag types
@@ -173,6 +174,8 @@ def connect(data=None):
         c.execute("UPDATE scrape_runs SET finished=started")
     # list order (upload date): made after the columns above exist; an existing index costs nothing here
     c.execute("CREATE INDEX IF NOT EXISTS idx_posts_when ON posts(COALESCE(posted, created), id)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_posts_created ON posts(created)")   # what a scrape saved, New posts
+    c.execute("CREATE INDEX IF NOT EXISTS idx_runs_new ON scrape_runs(started, finished) WHERE new > 0")
     if fresh:   # a new install starts with only 'other'; its owner picks the rest
         c.execute("INSERT OR IGNORE INTO categories(name, color) VALUES (?, ?)", (OTHER, OTHER_COLOR))
         c.execute(f"PRAGMA user_version = {LATEST_DB_VERSION}")

@@ -194,7 +194,16 @@ def create_app(scheduler: bool = False) -> FastAPI:
             return core.new_posts(c)
 
     tpl.env.globals["new_posts"] = new_posts                # the count next to New posts
-    tpl.env.globals["new_since"] = core.new_since
+    tpl.env.globals["new_at"] = core.new_at
+
+    def new_among(posts):
+        with core.connect() as c:
+            return core.new_among(c, [p["id"] for p in posts])
+
+    def seen_rule():
+        with core.connect() as c:
+            return core.seen_rule(c)
+    tpl.env.globals.update(new_among=new_among, seen_rule=seen_rule, seen_rules=core.SEEN_RULES)
     tpl.env.globals["saved_searches"] = saved_searches      # the sidebar (_side.html)
     tpl.env.globals["search_link"] = core.search_link
     tpl.env.globals["side_views"] = core.VIEWS
