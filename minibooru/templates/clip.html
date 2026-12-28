@@ -31,7 +31,7 @@
 (function(){
 const $=id=>document.getElementById(id),opener=window.opener,status=t=>{$('clipstatus').textContent=t};
 const COLORS={{ dict(types)|tojson }};COLORS.other='var(--mut)';
-let page=null,origin=null,data=null,tags=[],files=[],done=false;
+let page=null,origin=null,data=null,tags=[],files=[],done=false,turn=0;
 if(!opener){status('Open this window with the “Save to {{ brand.name }}” bookmark while you look at a post. Get the bookmark from the Scrape page.');return}
 function drawTags(){const box=$('ctags');box.innerHTML='';
  tags.forEach((t,i)=>{const s=document.createElement('span');s.className='chip';s.style.setProperty('--c',COLORS[t.type]||'');
@@ -53,20 +53,24 @@ window.addEventListener('message',async e=>{
  if(e.source!==opener)return;                    /* only the page that opened this window */
  const m=e.data||{};
  if(m.type==='page'&&typeof m.html==='string'&&typeof m.url==='string'){
-  origin=e.origin;page=m;status('Reading the page…');
+  const my=++turn;origin=e.origin;page=m;data=null;done=false;$('csave').disabled=true;status('Reading the page…');
+  let got;   /* a second page can arrive while this one is read: only the newest counts */
   try{const r=await fetch('/clip/parse',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({url:m.url,html:m.html})});
-   if(!r.ok)throw new Error((await r.text()).replace(/<[^>]+>/g,' ').trim().slice(0,200));data=await r.json()}
-  catch(err){status('Could not read this page: '+err.message);return}
-  if(!data.media.length){status('No pictures or videos found on this page.');return}
+   if(!r.ok)throw new Error((await r.text()).replace(/<[^>]+>/g,' ').trim().slice(0,200));got=await r.json()}
+  catch(err){if(my===turn)status('Could not read this page: '+err.message);return}
+  if(my!==turn)return;
+  data=got;
+  if(!data.media.length){$('clipform').hidden=true;status('No pictures or videos found on this page.');return}
   $('ctitle').value=data.title||'';tags=data.tags.slice();
   $('cmeta').textContent=(data.posted?'Posted '+mbTime(data.posted)+' · ':'No upload date found · ')+data.media.length+' file(s) found';
   files=data.media.map(u=>({url:u}));$('clipform').hidden=false;drawTags();drawFiles();
   status(data.already?'Note: this post is already saved (post #'+data.already+'). Saving again adds nothing new.':'Fetching the files in your browser…');
   opener.postMessage({type:'fetch',urls:data.media},origin);
  }
- if(m.type==='file'&&files[m.i]&&m.buf instanceof ArrayBuffer){files[m.i].blob=new Blob([m.buf],{type:m.mime||''});drawFiles()}
- if(m.type==='file-failed'&&files[m.i]){files[m.i].failed=true;drawFiles()}
- if(m.type==='done'){done=true;drawFiles();if(!data.already)status('Check the files and tags, then press Save.')}
+ const mine=files[m.i]&&files[m.i].url===m.url;   /* not a late file of the post before */
+ if(m.type==='file'&&mine&&m.buf instanceof ArrayBuffer){files[m.i].blob=new Blob([m.buf],{type:m.mime||''});drawFiles()}
+ if(m.type==='file-failed'&&mine){files[m.i].failed=true;drawFiles()}
+ if(m.type==='done'&&data&&files.every(f=>f.blob||f.failed)){done=true;drawFiles();if(!data.already)status('Check the files and tags, then press Save.')}
 });
 /* tell the site's page (where the bookmark was clicked) how it went: it shows a small bubble */
 const tell=(state,text)=>{try{if(opener&&!opener.closed)opener.postMessage({type:'status',state,text},origin)}catch(_){}};
@@ -80,8 +84,8 @@ $('csave').onclick=async()=>{$('csave').disabled=true;status('Saving…');tell('
   $('clipstatus').innerHTML='';const a=document.createElement('a');a.href='/post/'+res.post_id;a.target='_blank';
   a.textContent=(res.status==='new'?'Saved':'Already had it')+': post #'+res.post_id+' ('+res.files+' file'+(res.files===1?'':'s')+')';
   $('clipstatus').appendChild(a);if(res.notes.length)$('clipstatus').append(' · '+res.notes.join(' · '));
-  tell('saved',(res.status==='new'?'Saved ✓':'Already saved ✓')+' post #'+res.post_id);
-  setTimeout(()=>window.close(),150)}   /* done: close this window (the bubble on the page confirms it) */
+  tell('saved',(res.status==='new'?'Saved ✓':'Already saved ✓')+' post #'+res.post_id+(res.problems?', but '+res.problems+' file'+(res.problems===1?'':'s')+' missing':''));
+  if(!res.problems)setTimeout(()=>window.close(),150)}   /* all there: close this window (the bubble on the page confirms it); else it stays open to say what is missing */
  catch(err){status('Could not save: '+err.message);$('csave').disabled=false;tell('error','Could not save: see the window')}};
 opener.postMessage({type:'ready'},'*');   /* carries no data: just "I am loaded, send the page" */
 })();

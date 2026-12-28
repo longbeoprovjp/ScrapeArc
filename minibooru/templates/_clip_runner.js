@@ -9,13 +9,17 @@ bub.style.pointerEvents=click?'auto':'none';bub.style.cursor=click?'pointer':'';
 if(ok!==undefined){const b=bub;setTimeout(()=>{b.style.opacity='0';setTimeout(()=>{b.remove();if(bub===b)bub=null},500)},ok?2500:6000)}};
 const open=()=>window.open(APP+'/clip','mbclip','width=960,height=860');
 const start=w=>{const html=document.documentElement.outerHTML;
+let off=false;
 const on=async e=>{if(e.source!==w||e.origin!==APP)return;const m=e.data||{};
 if(m.type==='ready')w.postMessage({type:'page',url,html},APP);
-if(m.type==='status'){say(String(m.text||'').slice(0,120),m.state==='saved'?true:m.state==='error'?false:undefined);if(m.state==='saved')removeEventListener('message',on)}
-if(m.type==='fetch'&&Array.isArray(m.urls)){for(let i=0;i<m.urls.length;i++){const u=String(m.urls[i]);
+if(m.type==='status'){say(String(m.text||'').slice(0,120),m.state==='saved'?true:m.state==='error'?false:undefined);if(m.state==='saved')stop()}
+if(m.type==='fetch'&&Array.isArray(m.urls)){for(let i=0;i<m.urls.length&&!off;i++){const u=String(m.urls[i]);
 try{const r=await fetch(u);if(!r.ok)throw 0;const b=await r.arrayBuffer();
 w.postMessage({type:'file',i,url:u,mime:r.headers.get('content-type')||'',buf:b},APP,[b])}
-catch(_){w.postMessage({type:'file-failed',i,url:u},APP)}}w.postMessage({type:'done'},APP)}};
+catch(_){w.postMessage({type:'file-failed',i,url:u},APP)}}if(!off)w.postMessage({type:'done'},APP)}};
+const stop=()=>{off=true;removeEventListener('message',on)};
+/* pressed again (maybe on the next post of a site that never reloads): only the newest press answers */
+if(window.__mbClipStop)window.__mbClipStop();window.__mbClipStop=stop;
 addEventListener('message',on)};
 const w=open();
 if(w){start(w);return}

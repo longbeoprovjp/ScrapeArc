@@ -66,6 +66,7 @@ def save(c, url: str, title: str, posted: str | None, tags: list[tuple[str, str]
                     notes.append(f"could not download one file: {type(e).__name__}")
         finally:
             f.client.close()
+    problems = len(notes)
     paths = [p for p in paths if not core.is_deleted_file(c, core.file_sha(p))]
     if not paths:
         raise ValueError("no files to save (none came through, or you deleted them from this post before)")
@@ -80,8 +81,9 @@ def save(c, url: str, title: str, posted: str | None, tags: list[tuple[str, str]
             extra += bool(core.add_media(c, pid, p))
         except ValueError as e:
             notes.append(str(e))
+            problems += 1
     c.execute("INSERT OR REPLACE INTO scraped(post_url, post_id, status) VALUES (?,?,'bookmark')", (url, pid))   # 'Bookmarked' filter
-    return {"post_id": pid, "status": status, "files": 1 + extra, "notes": notes}
+    return {"post_id": pid, "status": status, "files": 1 + extra, "notes": notes, "problems": problems}
 
 
 def clean_tags(raw, types=(core.OTHER,)) -> list[tuple[str, str]]:
