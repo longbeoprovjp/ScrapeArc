@@ -90,6 +90,15 @@ def restore_post(c, trash_id: int, data=None) -> int:
     return pid
 
 
+def _trash_shas(c) -> set[str]:
+    """Files still needed by a post in the Bin."""
+    still = set()
+    for (d,) in c.execute("SELECT data FROM trash"):
+        snap = json.loads(d)
+        still.update([snap["post"]["sha256"]] + [m["sha256"] for m in snap["media"]])
+    return still
+
+
 def purge_trash(c, data=None, ids=None, days: int | None = TRASH_DAYS) -> int:
     """Delete Bin entries for good: the given ids, or (ids=None) those older than `days` (days=None: all of them).
     A file is removed only when no post and no other Bin entry needs it. Returns entries removed."""
@@ -104,10 +113,7 @@ def purge_trash(c, data=None, ids=None, days: int | None = TRASH_DAYS) -> int:
     if not rows:
         return 0
     c.executemany("DELETE FROM trash WHERE id=?", [(r[0],) for r in rows])
-    still = set()
-    for (d,) in c.execute("SELECT data FROM trash"):
-        snap = json.loads(d)
-        still.update([snap["post"]["sha256"]] + [m["sha256"] for m in snap["media"]])
+    still = _trash_shas(c)
     for _, d in rows:
         snap = json.loads(d)
         for sha, ext in [(snap["post"]["sha256"], snap["post"]["ext"])] + [(m["sha256"], m["ext"]) for m in snap["media"]]:
@@ -123,10 +129,10 @@ def _remove_file_if_unused(c, base: Path, sha: str, ext: str, to_trash: bool = F
     if c.execute("SELECT 1 FROM posts WHERE sha256=? UNION SELECT 1 FROM post_media WHERE sha256=?", (sha, sha)).fetchone():
         return False   # another post still uses this file
     f, t = base / "files" / sha[:2] / f"{sha}.{ext}", base / "thumbs" / f"{sha}.jpg"
-    if to_trash:   # into the Bin (same disk: a rename, no copying)
+    if to_trash or sha in _trash_shas(c):   # into the Bin (same disk: a rename, no copying)
         tf, tt = _trash_paths(base, sha, ext)
         for src, dst in ((f, tf), (t, tt)):
-            if src.exists():
+            if src.exists() and not dst.exists():
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 src.replace(dst)
     f.unlink(missing_ok=True)
@@ -155,4 +161,9 @@ def remove_file(c, pid: int, sha: str, data=None) -> None:
     else:
         c.execute("DELETE FROM post_media WHERE post_id=? AND sha256=?", (pid, sha))
     c.execute("INSERT OR REPLACE INTO deleted_media(sha256, post_id) VALUES (?, ?)", (sha, pid))
-    _remove_file_if_unused(c, base_dir(data), sha, gone["ext"])
+    base = base_dir(data)
+    _remove_file_if_unused(c, base, sha, gone["ext"])
+    # The removed file may have been the only match. Keep decisions made by hand.
+    c.execute("DELETE FROM dup_flags WHERE (a=? OR b=?) AND status='open'", (pid, pid))
+    for f in post_files(c, pid):
+        similar.check_file(c, pid, base, f["sha"], f["ext"], f["mime"])

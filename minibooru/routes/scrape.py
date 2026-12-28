@@ -101,10 +101,11 @@ def register(app, ctx):
                 job["log"].append(f"Failed: {e}")
             finally:
                 # the run ended on its own (or was stopped): nothing to continue. A crash or restart never gets here.
-                try:
-                    save_state(None)
-                except Exception:
-                    pass
+                if not single:
+                    try:
+                        save_state(None)
+                    except Exception:
+                        pass
                 job["log"].finished = time.time()
                 job["running"] = False
                 watcher.current = watcher.current_jid = watcher.started_at = None

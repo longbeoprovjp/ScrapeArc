@@ -5,6 +5,7 @@ import mimetypes
 import shutil
 import subprocess
 from pathlib import Path
+from uuid import uuid4
 
 from .. import similar
 from .base import base_dir
@@ -65,10 +66,15 @@ def _store(path: Path, base: Path):
     sha = h.hexdigest()
     ext = path.suffix.lower().lstrip(".")
     dest = base / "files" / sha[:2] / f"{sha}.{ext}"
-    if dest.exists():
+    if dest.exists() and dest.stat().st_size == path.stat().st_size:
         return sha, ext, mime, None, None, True
     dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(path, dest)
+    tmp = dest.parent / f".{sha}.{uuid4().hex}.part"
+    try:
+        shutil.copyfile(path, tmp)
+        tmp.replace(dest)   # only a complete copy gets the final name
+    finally:
+        tmp.unlink(missing_ok=True)
     width = height = None
     if mime.startswith("image/"):
         try:

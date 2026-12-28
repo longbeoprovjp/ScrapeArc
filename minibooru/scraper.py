@@ -40,6 +40,7 @@ ATTEMPTS = 6                # tries per request; waits 8, 16, 32, 64, 120 s in b
 GIVE_UP_IN_A_ROW = 3        # requests in a row that fail every try -> the site is down, stop the run
 NEXT_TEXT = {"next", "next »", "next ›", "»", "›", ">", "→", "older", "다음"}
 
+
 class RunLog(list):
     """Log of one run, kept in memory. Holds only the last `cap` lines (a long run would otherwise grow without
     limit, and the progress page sends the whole log on every refresh). Also records when the run started/finished."""
@@ -87,6 +88,10 @@ class ScrapeError(Exception):
 
 class Cancelled(ScrapeError):
     """The user pressed Stop."""
+
+
+class Unfinished(ScrapeError):
+    """A temporary failure worth trying again next time."""
 
 
 class TooOld(Exception):
@@ -224,7 +229,7 @@ class Fetcher:
                 continue
             self.answered += 1
             return r
-        raise ScrapeError(f"giving up on {url} after {ATTEMPTS} tries ({why})")
+        raise Unfinished(f"giving up on {url} after {ATTEMPTS} tries ({why})")
 
     def allowed(self, url: str) -> bool:
         u = urlparse(url)
@@ -260,7 +265,7 @@ class Fetcher:
                 return self._download_once(url, dest_dir)
             except (httpx.TransportError, ConnectionError) as e:    # connection dropped while the file was coming in
                 if attempt == DOWNLOAD_TRIES - 1:
-                    raise ScrapeError(f"download kept getting cut off ({e or type(e).__name__})")
+                    raise Unfinished(f"download kept getting cut off ({e or type(e).__name__})")
                 self.log(f"  download cut off ({e or type(e).__name__}), trying again")
                 self._sleep(5 * (attempt + 1))
 
@@ -270,7 +275,8 @@ class Fetcher:
         r = self._request(url, stream=True)
         try:
             if r.status_code != 200:
-                raise ScrapeError(f"HTTP {r.status_code} for media {url}")
+                error = Unfinished if r.status_code == 429 or 500 <= r.status_code < 600 else ScrapeError
+                raise error(f"HTTP {r.status_code} for media {url}")
             ctype = r.headers.get("content-type", "").split(";")[0].strip().lower()
             ext = Path(urlparse(url).path).suffix.lower()
             if ext not in MEDIA_EXT:
@@ -552,11 +558,12 @@ def guess_next(url: str) -> str:
     m = re.search(r"/page/(\d+)(/?)$", u.path)
     if m:
         return u._replace(path=u.path[:m.start()] + f"/page/{int(m.group(1)) + 1}{m.group(2)}").geturl()
-    m = re.search(r"([?&]page=)(\d+)", u.query)
+    q = "?" + u.query
+    m = re.search(r"([?&]page=)(\d+)", q)
     if m:
-        return u._replace(query=u.query[:m.start(2)] + str(int(m.group(2)) + 1) + u.query[m.end(2):]).geturl()
+        return u._replace(query=(q[:m.start(2)] + str(int(m.group(2)) + 1) + q[m.end(2):])[1:]).geturl()
     path = u.path if u.path.endswith("/") else u.path + "/"
-    return u._replace(path=path + "page/2/", query="", fragment="").geturl()
+    return u._replace(path=path + "page/2/", fragment="").geturl()
 
 
 def find_media(soup: BeautifulSoup, base: str, opt: Options) -> str | None:
@@ -937,6 +944,7 @@ def _import_post(c, f: Fetcher, card: Card, opt: Options, stats: dict, log, soup
     with tempfile.TemporaryDirectory() as tmp:
         path = f.download(media[0], Path(tmp))
         extras = []                       # download every file first so the database is not locked during slow network waits
+        unfinished = False
         for i, murl in enumerate(media[1:], 2):
             sub_dir = Path(tmp) / str(i)
             sub_dir.mkdir()
@@ -945,8 +953,12 @@ def _import_post(c, f: Fetcher, card: Card, opt: Options, stats: dict, log, soup
             except ScrapeError as e:
                 if "too many" in str(e):
                     raise
+                if isinstance(e, Unfinished):
+                    unfinished = True
                 log(f"  extra file {i} skipped: {e}")
             except httpx.HTTPError as e:
+                if isinstance(e, httpx.TransportError):
+                    unfinished = True
                 log(f"  extra file {i} skipped: {e}")
         files, copies = similar.drop_copies([path] + extras)
         if copies:
@@ -968,7 +980,10 @@ def _import_post(c, f: Fetcher, card: Card, opt: Options, stats: dict, log, soup
         if len(media) > 1:
             log(f"  post has {len(media)} files, {extra} extra saved")
     stats[status] += 1
-    c.execute("INSERT OR REPLACE INTO scraped(post_url, post_id, status) VALUES (?,?,'imported')", (card.url, pid))
+    if unfinished:
+        log("  not marked as finished: the missing file(s) are tried again next time")
+    else:
+        c.execute("INSERT OR REPLACE INTO scraped(post_url, post_id, status) VALUES (?,?,'imported')", (card.url, pid))
     if not posted:
         log("  no upload date found on the site: sorting falls back to import time (try the Date selector under Advanced)")
     log(f"  {status}: post #{pid} · posted {posted or 'date unknown'} · {describe_tags(tags) if tags else 'NO TAGS (try the Tag selector under Advanced)'}")

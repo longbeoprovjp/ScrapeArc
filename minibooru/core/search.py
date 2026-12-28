@@ -164,16 +164,18 @@ def search(c, q: str, page: int = 1, per: int = PER_PAGE, sort: str = "new", vie
 
 def neighbors(c, pid: int, q: str = "", sort: str = "new", view: str = "all", src: str = "all"):
     """(previous id, next id) of a post within the same list (query + view + sort) the grid shows; None at either end."""
-    cur = c.execute("SELECT COALESCE(posted, created) AS k, id FROM posts WHERE id=?", (pid,)).fetchone()
+    value = _POST_BYTES if sort in ("big", "small") else "COALESCE(p.posted, p.created)"
+    cur = c.execute(f"SELECT {value} AS k, p.id FROM posts p WHERE p.id=?", (pid,)).fetchone()
     f = _filters(c, q, view, src)
     if cur is None or f is None:
         return None, None
     where, args = f
-    key = "(COALESCE(p.posted, p.created), p.id)"
+    key = f"({value}, p.id)"
+
     def one(cmp, order):
         clause = " AND ".join(where + [f"{key} {cmp} (?, ?)"])
-        r = c.execute(f"SELECT p.id FROM posts p WHERE {clause} ORDER BY COALESCE(p.posted, p.created) {order}, p.id {order} LIMIT 1",
+        r = c.execute(f"SELECT p.id FROM posts p WHERE {clause} ORDER BY {value} {order}, p.id {order} LIMIT 1",
                       args + [cur["k"], cur["id"]]).fetchone()
         return r["id"] if r else None
-    newer, older = one(">", "ASC"), one("<", "DESC")
-    return (older, newer) if sort == "old" else (newer, older)
+    higher, lower = one(">", "ASC"), one("<", "DESC")
+    return (lower, higher) if sort in ("old", "small") else (higher, lower)
