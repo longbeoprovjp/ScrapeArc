@@ -94,12 +94,12 @@ def test_no_personal_icon_in_the_code():
     assert not (static / "default-bg").exists()                  # no bundled background pictures either
 
 
-def test_new_install_starts_plain_dark_blue(app_client):
+def test_new_install_starts_plain_dark(app_client):
     cl = app_client()
     cl.post("/setup", data={**PW, "name": "", "next": "/"})
     assert core.background_versions() == {}                    # no picture until you add one
     page = cl.get("/").text
-    assert ':root{--bgimg:none}' in page and "--bg:#0a1224" in page   # plain dark blue page
+    assert ':root{--bgimg:none}' in page and "--bg:#141415" in page   # plain dark page
     assert "--dim:0.5;" in page                                # a picture you add later is faded enough to read text over it
 
 

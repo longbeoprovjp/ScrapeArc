@@ -26,9 +26,9 @@ if(window.mbOldBg)addEventListener('load',async()=>{try{const o=mbOldBg,blob=awa
  await mbUploadBg(o.slot,blob);document.documentElement.style.removeProperty('--bgimg');
  const s=JSON.parse(localStorage.getItem(MBK)||'{}');delete s.bgimg;localStorage.setItem(MBK,JSON.stringify(s))}catch(e){}});</script>
 <style>
-:root{--bg:#f3f4f8;--fg:#1b1d24;--mut:#62667a;--card:#ffffff;--head:#ffffff;--acc:#2563eb;--btn:#2563eb;--btnfg:#ffffff;
---line:#1b1d2417;--danger:#d64545;--note:#eef0fd;--dposted:#c2410c;--dsaved:#0f766e;--radius:12px;--thumb:180px;--dim:{{ brand.dim }};--shadow:0 1px 2px #1b1d2414,0 2px 8px #1b1d240d;--lift:0 10px 28px #1b1d2430}
-@media(prefers-color-scheme:dark){:root{--bg:#0a1224;--fg:#e8edf7;--mut:#94a0b8;--card:#111c33;--head:#1e3a8a;--acc:#60a5fa;--btn:#2563eb;--line:#ffffff1c;--danger:#ef6262;--note:#14213f;--dposted:#fb923c;--dsaved:#2dd4bf;--shadow:0 1px 2px #0006,0 2px 10px #0004;--lift:0 12px 30px #000a}}
+:root{--bg:#f7f7f6;--fg:#1d1e1f;--mut:#5f6163;--card:#ffffff;--head:#f7f7f6;--acc:#2b5f97;--btn:#2f639b;--btnfg:#ffffff;
+--line:#1d1e1f1f;--danger:#c23b3b;--note:#eeeeec;--dposted:#8a4b12;--dsaved:#1c665a;--radius:9px;--thumb:180px;--dim:{{ brand.dim }};--shadow:none;--lift:0 10px 28px #1b1d2430}
+@media(prefers-color-scheme:dark){:root{--bg:#141415;--fg:#e9e9e8;--mut:#a1a2a3;--card:#1d1d1f;--head:#141415;--acc:#8db7e2;--btn:#35699f;--line:#ffffff1a;--danger:#ef7070;--note:#232325;--dposted:#e0b184;--dsaved:#93c7bb;--shadow:none;--lift:0 12px 30px #000a}}
 /* colour roles you can change in Customize; each defaults to the colour it always had */
 :root{--headfg:var(--fg);--notefg:var(--fg);--inbg:var(--card);--infg:var(--fg);--inline:var(--line);--ghostfg:var(--fg);--ghostline:var(--line)}
 *{box-sizing:border-box}
@@ -41,11 +41,11 @@ background:linear-gradient(color-mix(in srgb,var(--bg) calc(var(--dim) * 100%),t
 a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
 ::selection{background:color-mix(in srgb,var(--acc) 35%,transparent)}
 header{position:sticky;top:0;z-index:20;display:flex;gap:12px;align-items:center;padding:10px 20px;flex-wrap:wrap;
-background:color-mix(in srgb,var(--head) 82%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);
+background:color-mix(in srgb,var(--head) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
 border-bottom:1px solid var(--line)}
-header .brand{font-weight:800;font-size:18px;letter-spacing:-.02em;color:var(--headfg);margin-right:6px;display:flex;align-items:center;gap:8px}
+header .brand{font-weight:650;font-size:17px;letter-spacing:-.01em;color:var(--headfg);margin-right:6px;display:flex;align-items:center;gap:8px}
 header .brand:hover{text-decoration:none}
-header .brand img{width:34px;height:34px;border-radius:10px;object-fit:cover;display:block;flex:none;box-shadow:0 0 0 1px var(--line)}
+header .brand img{width:30px;height:30px;border-radius:8px;object-fit:cover;display:block;flex:none;}
 header form{flex:1;display:flex;gap:8px;min-width:200px;max-width:640px}
 header nav{display:flex;gap:2px;align-items:center;margin-left:auto;flex-wrap:wrap}
 header nav a,header nav button{padding:6px 12px;border-radius:999px;color:var(--headfg);font-size:14px;font-weight:500;border:0;background:none}
@@ -53,8 +53,8 @@ header nav a:hover,header nav button:hover{background:var(--line);text-decoratio
 header nav form{flex:none;display:block}
 input,select,textarea,button{font:inherit;padding:8px 12px;border-radius:calc(var(--radius) - 3px);border:1px solid var(--inline);background:var(--inbg);color:var(--infg);transition:border-color .15s,box-shadow .15s,filter .12s,transform .05s}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
-header input[name=q]{flex:1;border-radius:999px;padding-left:16px;background:color-mix(in srgb,var(--infg) 6%,var(--inbg))}
-header form button{border-radius:999px;padding:8px 18px}
+header input[name=q]{flex:1;padding-left:14px;background:color-mix(in srgb,var(--infg) 6%,var(--inbg))}
+header form.hsearch button{padding:8px 14px;background:transparent;color:var(--headfg);font-weight:500}header form.hsearch button:hover{background:var(--line);filter:none}
 header input[name=q]{min-width:0}
 @media (max-width:600px){header form{order:3;flex-basis:100%;max-width:none;min-width:0}}   /* phones: search gets its own row */
 button{cursor:pointer;background:var(--btn);color:var(--btnfg);border-color:transparent;font-weight:600}
@@ -63,12 +63,12 @@ button.ghost{background:transparent;color:var(--ghostfg);border-color:var(--ghos
 button.ghost:hover{background:color-mix(in srgb,var(--fg) 7%,transparent);filter:none}
 .cell .chip{display:inline-block;line-height:20px}   /* block, so a long tag ends in … */
 .tcol{color:color-mix(in srgb,var(--c) 50%,var(--fg))}   /* a type's colour as text: mixed with the text colour, so it can be read on any background */
-button.danger{background:color-mix(in srgb,var(--danger) 82%,#000)!important;border-color:transparent!important;color:#fff!important}
+button.danger{background:color-mix(in srgb,var(--danger) 74%,#000)!important;border-color:transparent!important;color:#fff!important}
 input[type=checkbox]{accent-color:var(--acc)}
 input[type=color]{background:var(--card);border-color:var(--line);padding:3px;width:42px;height:32px;cursor:pointer}   /* colour swatches are not input boxes */
 main{padding:22px 20px 48px;max-width:1360px;margin:auto}
 h2,h3{margin:.5em 0 .4em;letter-spacing:-.015em}h2{font-size:24px}h3{font-size:17px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--thumb),1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--thumb),1fr));gap:10px}
 /* posts per row picked on the grid toolbar: one choice for desktops, one for phones (Auto = by thumbnail size) */
 @media(min-width:761px){html[data-colsd] .grid{grid-template-columns:repeat(var(--colsd),minmax(0,1fr))}.gp-phone{display:none!important}}
 @media(max-width:760px){html[data-colsm] .grid{grid-template-columns:repeat(var(--colsm),minmax(0,1fr))}.gp-desk{display:none!important}}
@@ -76,15 +76,15 @@ html[data-colsm="1"] .grid .cap{opacity:1;transform:none}
 /* tags under each post: shown on computers, hidden on phones; either can be switched in Customize */
 @media(min-width:761px){html[data-tagsd=off] .grid .chips{display:none}}
 @media(max-width:760px){.grid .chips{display:none}html[data-tagsm=on] .grid .chips{display:flex}}
-.gridpick{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+.gridpick{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:calc(var(--radius) - 3px);background:var(--card);box-shadow:var(--shadow)}
 .gridpick .mut{padding:0 6px 0 8px;font-size:13px}@media(max-width:1400px){.gridpick .mut,.toolbar .lg{display:none}}   /* the button's title says it too */
-.gridpick button{padding:4px 11px;border-radius:999px;font-size:13px;background:none;color:var(--fg);border:0;box-shadow:none}
-.gridpick button.on{background:var(--btn);color:var(--btnfg)}
+.gridpick button{padding:4px 11px;border-radius:calc(var(--radius) - 4px);font-size:13px;background:none;color:var(--fg);border:0;box-shadow:none}
+.gridpick button.on{background:color-mix(in srgb,var(--fg) 13%,transparent)}
 .grid .cell{position:relative}
-.grid .cell>a{display:block;aspect-ratio:1;background:var(--card);border-radius:var(--radius);overflow:hidden;position:relative;box-shadow:0 0 0 var(--poutw,0px) var(--pout,transparent),var(--shadow);transition:transform .18s,box-shadow .18s}
-.grid .cell>a:hover{transform:translateY(-3px);box-shadow:0 0 0 var(--poutw,0px) var(--pout,transparent),var(--lift);text-decoration:none}
-.grid img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
-.grid .cell>a:hover img{transform:scale(1.06)}
+.grid .cell>a{display:block;aspect-ratio:1;background:var(--card);border-radius:calc(var(--radius)*.67);overflow:hidden;position:relative;box-shadow:0 0 0 var(--poutw,0px) var(--pout,transparent)}
+.grid .cell>a:hover{text-decoration:none}
+.grid img{width:100%;height:100%;object-fit:cover;transition:filter .15s}
+.grid .cell>a:hover img{filter:brightness(1.07)}
 .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 8px;font-size:12.5px;font-weight:500;color:#fff;background:linear-gradient(transparent,#000d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s}
 .grid .cell>a:hover .cap,.selecting .cap{opacity:1;transform:none}
@@ -98,33 +98,38 @@ opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s}
 .toolbar .sp{flex:1}
 .sel-only{display:none}.selecting .sel-only{display:inline-block}.selecting .nosel{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+/* under a picture: the tags as one quiet line, so every row of pictures lines up; the post page has them all */
+.grid .chips{flex-wrap:nowrap;overflow:hidden;gap:0 9px;margin-top:5px;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.grid .cell .chip{flex:none;max-width:none;padding:0;border:0;border-radius:0;background:none;min-height:0}.grid .cell .chip:hover{text-decoration:underline}
 .chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:500;line-height:1.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-background:color-mix(in srgb,var(--c,var(--fg)) 11%,var(--card));color:color-mix(in srgb,var(--c,var(--fg)) 50%,var(--fg));border:1px solid color-mix(in srgb,var(--c,var(--line)) 35%,transparent);transition:filter .12s,transform .1s}
-.chip:hover{filter:brightness(1.12);text-decoration:none;transform:translateY(-1px)}.chip.more{color:var(--mut);--c:var(--mut)}
+background:color-mix(in srgb,var(--c,var(--fg)) 11%,var(--card));color:color-mix(in srgb,var(--c,var(--fg)) 50%,var(--fg));border:1px solid transparent;transition:filter .12s}
+.chip:hover{filter:brightness(1.12);text-decoration:none}.chip.more{color:var(--mut);--c:var(--mut)}
 .chip.big{font-size:13.5px;padding:2px 12px}
 .tag{display:inline-block;margin:2px 4px 2px 0;font-weight:500}.mut{color:var(--mut)}
 /* new installs (darkened background): loose text gets a soft shadow so it stays readable over bright pictures */
 .soft-bg main .mut,.soft-bg main h2,.soft-bg main h3,.soft-bg main h4{text-shadow:0 0 3px var(--bg),0 0 8px var(--bg),0 0 14px var(--bg)}.soft-bg main .panel .mut,.soft-bg main .note .mut,.soft-bg main dialog *{text-shadow:none}
 .pager{margin:28px 0 8px;display:flex;gap:12px;align-items:center;justify-content:center}
-.pager a{padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-weight:500;box-shadow:var(--shadow)}
+.pager a{padding:7px 14px;border-radius:calc(var(--radius) - 3px);border:1px solid var(--line);background:var(--card);color:var(--fg);font-weight:500;box-shadow:var(--shadow)}
 .pager a:hover{border-color:var(--acc);text-decoration:none}
 .pager{flex-wrap:wrap}.jump{display:flex;gap:6px;align-items:center;margin:0}.jump input{width:5.5em}
 .postnav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 12px}
-.postnav a,.postnav span.off{padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-weight:500;box-shadow:var(--shadow)}
-.postnav a:hover{border-color:var(--acc);text-decoration:none}.postnav span.off{opacity:.4;box-shadow:none}
+.postnav a,.postnav span.off{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:calc(var(--radius) - 3px);color:var(--fg);font-weight:500}
+.postnav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.postnav a:hover{background:color-mix(in srgb,var(--fg) 8%,transparent);text-decoration:none}.postnav span.off{opacity:.35}
 .empty{text-align:center;padding:70px 20px;color:var(--mut);border:2px dashed var(--line);border-radius:var(--radius);margin:10px 0}
 .empty b{display:block;font-size:18px;color:var(--fg);margin-bottom:4px}
-.media{max-width:100%;max-height:80vh;display:block;margin:0 auto 14px;border-radius:var(--radius);box-shadow:var(--shadow);background:var(--card)}
+.media{max-width:100%;max-height:80vh;display:block;margin:0 auto 14px;border-radius:calc(var(--radius)*.67);background:var(--card)}
 .post{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:26px;align-items:start}
-.post-side{position:sticky;top:76px;display:flex;flex-direction:column;gap:12px}
+.post-side{position:sticky;top:76px;display:flex;flex-direction:column;gap:14px;padding:16px 18px;background:var(--card);border-radius:var(--radius)}
 .post-side h2{margin:0;font-size:21px;line-height:1.25;word-break:break-word}
-.post-side .panel{background:var(--card);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
-.post-side .panel h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
+.post-side .panel{padding:14px 0 0;border-top:1px solid var(--line)}.post-side .postmeta{background:none;color:var(--mut);padding:0;margin:0;font-size:14px}.post-side .d-posted,.post-side .d-saved{font-weight:400}
+.post-side .panel h3{margin:0 0 8px;font-size:14.5px;font-weight:600}
+#delpost button{background:none!important;color:color-mix(in srgb,var(--danger) 72%,var(--fg))!important;padding-left:0;font-weight:500}#delpost button:hover{text-decoration:underline}
 .post-side .row{margin:0}.post-side textarea{resize:vertical}
 @media(max-width:960px){.post{grid-template-columns:1fr}.post-side{position:static}}
 table{border-collapse:separate;border-spacing:0;width:100%;background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin:8px 0}
 td,th{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}
-th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);background:color-mix(in srgb,var(--fg) 4%,var(--card))}
+th{font-size:13px;font-weight:500;color:var(--mut)}
 table.tagtable{table-layout:fixed}.tagtable th:first-child,.tagtable td:first-child{width:44px}.tagtable th:last-child,.tagtable td:last-child{width:56px}
 tr:hover td{background:color-mix(in srgb,var(--acc) 5%,transparent)}
 textarea{width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
@@ -132,14 +137,15 @@ details{background:var(--card);border-radius:var(--radius);padding:10px 14px;mar
 pre{background:var(--card);border-radius:var(--radius)}
 .note{background:var(--note);color:var(--notefg);border-radius:var(--radius);padding:10px 14px;margin:8px 0;box-shadow:var(--shadow);line-height:1.5}
 .note .mut{color:color-mix(in srgb,var(--notefg) 70%,var(--note))}
-.note.warn{background:color-mix(in srgb,var(--danger) 18%,var(--note));border:1px solid color-mix(in srgb,var(--danger) 55%,transparent)}
+.note.warn{background:color-mix(in srgb,var(--danger) 18%,var(--note));}
+.note.warn a{color:inherit;text-decoration:underline}
 .d-posted{color:var(--dposted);font-weight:600}.d-saved{color:var(--dsaved);font-weight:600}
 dialog{border:none;border-radius:16px;padding:0;background:var(--card);color:var(--fg);width:min(420px,94vw);box-shadow:0 20px 60px #0007}
 dialog::backdrop{background:#0008;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 dialog .in{padding:18px 20px;max-height:88vh;overflow:auto}
 dialog h3{margin:0 0 8px;font-size:18px}
 .crow{display:flex;align-items:center;gap:8px;margin:8px 0}.crow>span{flex:1}
-.cgroup{margin:14px 0 2px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.cgroup{margin:14px 0 2px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;font-weight:600}
 .cgroup:first-child{border-top:0;margin-top:4px;padding-top:0}
 .cwarn{margin:-4px 0 6px;font-size:12px;color:#e5a000}
 .crow input[type=color]{padding:0;width:44px;height:30px;border-radius:6px;cursor:pointer}
@@ -178,10 +184,10 @@ header .brand{min-width:0}header .brand span{overflow:hidden;text-overflow:ellip
 .gcount{font-weight:600;font-size:15px}
 .fbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 12px}
 .fchips{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
-.fchip{padding:6px 13px;border-radius:999px;background:var(--card);color:var(--fg);border:1px solid var(--line);font-size:13.5px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow)}
-.fchip:hover{text-decoration:none;border-color:var(--acc)}
-.fchip.on{background:var(--btn);color:var(--btnfg);border-color:transparent}
-.fsel{display:flex;gap:8px;margin-left:auto}.fsel select{padding:6px 10px;font-size:13.5px;border-radius:999px;field-sizing:content}
+.fchip{padding:6px 11px;border-radius:calc(var(--radius) - 3px);color:var(--mut);border:1px solid transparent;font-size:13.5px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow)}
+.fchip:hover{text-decoration:none;color:var(--fg)}
+.fchip.on{background:color-mix(in srgb,var(--fg) 12%,var(--card));color:var(--fg)}
+.fsel{display:flex;gap:8px;margin-left:auto}.fsel select{padding:6px 10px;font-size:13.5px;field-sizing:content}
 @media (max-width:600px){
  .fchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -12px;padding:2px 12px 4px;flex:0 0 calc(100% + 24px)}
  .fchips::-webkit-scrollbar{display:none}
@@ -212,7 +218,18 @@ background:var(--card);color:var(--fg);border:1px solid var(--line);border-radiu
  .gtool.selecting .sp{flex:0 0 100%;height:0}
  .gtool.selecting .sp~button{flex:1 1 auto}
  .gtool.selecting~form .grid{margin-bottom:120px}
+ /* count, Select, Filters and Upload share one row; the dropdowns and "per row" open under it with Filters */
+ .gtool:not(.selecting){display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+ .gtool:not(.selecting) :is(.gbar,.fbar,.toolbar){display:contents}
+ .gtool:not(.selecting) .gcount{order:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .gtool:not(.selecting) :is(#sel-on,#flt-on){order:2;padding:8px 10px;background:none;border-color:transparent}
+ .gtool:not(.selecting) #up-open{order:3;padding:8px 13px}
+ .gtool:not(.selecting) .fchips{order:4}.gtool .sp{display:none}.gtool.selecting .sp{display:block}
+ .gtool:not(.selecting) .fsel{order:5}.gtool:not(.selecting) .gridpick{order:6}
+ .gtool:not(.selecting):not(.flt) :is(.fsel,.gridpick){display:none}
+ #flt-on.used::after{content:"";width:7px;height:7px;margin-left:5px;border-radius:50%;background:var(--acc)}
 }
+@media (min-width:601px){ #flt-on{display:none}}
 /* ---- computers: sidebar on the left, one toolbar row above the pictures (phones and small windows: unchanged) ---- */
 .side,.side-btn,.vsel{display:none}
 @media (min-width:900px) and (min-height:500px){
@@ -220,8 +237,8 @@ background:var(--card);color:var(--fg);border:1px solid var(--line);border-radiu
  .has-side header{margin-left:calc(-1*var(--sw));flex-wrap:nowrap;height:calc(58px + env(safe-area-inset-top));padding-left:12px}
  .has-side .side-btn{display:inline-flex}.has-side header nav{display:none}
  .has-side header form.hsearch{max-width:680px;margin:0 auto}
- .has-side .side{display:block;position:fixed;left:0;top:calc(58px + env(safe-area-inset-top));bottom:0;width:var(--sw);overflow:hidden auto;padding:6px 10px 20px;background:var(--card);border-right:1px solid var(--line);scrollbar-width:thin;z-index:10}
- .side h4{margin:14px 10px 4px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);white-space:nowrap;text-shadow:none}
+ .has-side .side{display:block;position:fixed;left:0;top:calc(58px + env(safe-area-inset-top));bottom:0;width:var(--sw);overflow:hidden auto;padding:6px 10px 20px;background:var(--bg);border-right:1px solid var(--line);scrollbar-width:thin;z-index:10}
+ .side h4{margin:16px 10px 4px;font-size:12.5px;font-weight:500;letter-spacing:0;color:var(--mut);white-space:nowrap;text-shadow:none}
  .side form{margin:0}
  .side .sg>a,.side .sg>button,.side .sg>form>button,.side .sv>a{display:flex;align-items:center;gap:11px;width:100%;padding:7px 10px;border:0;border-radius:8px;background:none;color:var(--fg);font-size:14px;font-weight:500;line-height:1.4;text-align:left}
  .side a span,.side button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

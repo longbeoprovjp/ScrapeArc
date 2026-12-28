@@ -1,8 +1,8 @@
 {% extends "base.html" %}{% block title %}Post {{ p.id }} · {{ brand.name }}{% endblock %}{% block body %}
 {% set images = files|selectattr('is_image')|list %}
-<nav class="postnav">{% if prev_url %}<a href="{{ prev_url }}" id="nav-prev" title="Previous post (← key)">← Prev</a>{% else %}<span class="off">← Prev</span>{% endif %}
-<a href="{{ list_url }}" id="nav-list" title="Back to the list you came from">▦ List</a>
-{% if next_url %}<a href="{{ next_url }}" id="nav-next" title="Next post (→ key)">Next →</a>{% else %}<span class="off">Next →</span>{% endif %}</nav>
+<nav class="postnav">{% if prev_url %}<a href="{{ prev_url }}" id="nav-prev" title="Previous post (← key)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6L8.5 12l6 6"/></svg>Prev</a>{% else %}<span class="off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6L8.5 12l6 6"/></svg>Prev</span>{% endif %}
+<a href="{{ list_url }}" id="nav-list" title="Back to the list you came from"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>List</a>
+{% if next_url %}<a href="{{ next_url }}" id="nav-next" title="Next post (→ key)">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>{% else %}<span class="off">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></span>{% endif %}</nav>
 <script>
 document.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||document.querySelector('dialog[open]'))return;
@@ -15,7 +15,7 @@ document.addEventListener('keydown',e=>{
 <style>.mwrap{position:relative}.fdel{position:absolute;top:10px;right:10px;margin:0;opacity:.0;transition:opacity .15s}
 .mwrap:hover .fdel,.fdel:focus-within{opacity:1}@media (hover:none){.fdel{opacity:.85}}.fdel button{padding:4px 10px;font-size:12.5px;box-shadow:0 2px 8px #0006}</style>
 <div class="post-side">
-{% if dups %}<div class="dupbox"><b>⚠ Possible duplicate{{ 's' if dups|length > 1 }}</b> <span class="mut">looks like the same content as:</span>
+{% if dups %}<div class="dupbox"><b>Possible duplicate{{ 's' if dups|length > 1 }}</b> <span class="mut">looks like the same content as:</span>
 {% for o in dups %}<div class="dup"><a href="/post/{{ o.id }}"><img src="/thumbs/{{ o.sha256 }}.jpg" alt="" onerror="this.style.display='none'"></a>
 <div><a href="/post/{{ o.id }}">#{{ o.id }} {{ o.title or 'Untitled' }}</a><div class="mut">{{ o.width }}×{{ o.height }} (this one: {{ p.width }}×{{ p.height }}) · {{ o.source }}</div>
 <div class="row" style="margin:6px 0 0">
@@ -53,7 +53,7 @@ catch(x){alert('Could not change the favorite: '+x.message)}finally{b.disabled=f
 </div>
 <form class="panel samepage" action="/post/{{ p.id }}/tags" method="post"><h3>Edit</h3><input name="title" value="{{ p.title }}" style="width:100%;margin-bottom:8px">
 <textarea name="tags" rows="3">{{ tags|map(attribute='name')|join(' ') }}</textarea><div class="row"><button>Save tags</button></div></form>
-<form action="/post/{{ p.id }}/delete" method="post" id="delpost" data-after="{{ next_url or prev_url or list_url }}" onsubmit="return confirm('Delete this post? It goes to the Bin for 30 days, where you can restore it.')"><input type="hidden" name="next" value="{{ next_url or prev_url or list_url }}"><button class="danger ghost" style="width:100%">Delete post</button></form>
+<form action="/post/{{ p.id }}/delete" method="post" id="delpost" data-after="{{ next_url or prev_url or list_url }}" onsubmit="return confirm('Delete this post? It goes to the Bin for 30 days, where you can restore it.')"><input type="hidden" name="next" value="{{ next_url or prev_url or list_url }}"><button class="danger ghost">Delete post</button></form>
 <script>/* delete, then show the next post in place of this one: Back still leads to the list you came from, not to the deleted post */
 (function(){const f=document.getElementById('delpost');f.addEventListener('submit',async e=>{if(e.defaultPrevented)return;e.preventDefault();
 try{const r=await fetch(f.action,{method:'POST',body:new FormData(f),credentials:'same-origin',redirect:'manual'});

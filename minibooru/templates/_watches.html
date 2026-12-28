@@ -12,7 +12,7 @@
 {% elif w.state == 'paused' %}<span class="st">Paused</span>
 {% elif w.state == 'queued' %}<span class="st">Queued, starts shortly</span>
 {% else %}<span class="st">Next run in {{ w.in_min }} min</span>{% endif %}</td>
-<td>{% if w.last_run %}<time class="utc" data-utc="{{ w.last_run }}">{{ w.last_run }} UTC</time>{% else %}<span class="mut">never</span>{% endif %}<div class="mut">{{ w.last_result or '' }}</div>{% if w.failing %}<div class="st" style="color:var(--danger);font-weight:600">⚠ Failing since <time class="utc" data-utc="{{ w.fail_since }}">{{ w.fail_since }} UTC</time> ({{ w.fails }} runs in a row): the site may be down or have changed its layout. Try <b>Run now</b> and read its log.</div>{% endif %}</td>
+<td>{% if w.last_run %}<time class="utc" data-utc="{{ w.last_run }}">{{ w.last_run }} UTC</time>{% else %}<span class="mut">never</span>{% endif %}<div class="mut">{{ w.last_result or '' }}</div>{% if w.failing %}<div class="st" style="color:var(--danger);font-weight:600">Failing since <time class="utc" data-utc="{{ w.fail_since }}">{{ w.fail_since }} UTC</time> ({{ w.fails }} runs in a row): the site may be down or have changed its layout. Try <b>Run now</b> and read its log.</div>{% endif %}</td>
 <td><div class="row" style="margin:0">
 {% if w.state == 'running' %}<form method="post" action="/watches/{{ w.id }}/stop"><button class="danger">Stop</button></form>{% endif %}
 <form method="post" action="/watches/{{ w.id }}/toggle"><button class="ghost">{{ 'Pause' if w.enabled else 'Resume' }}</button></form>
@@ -23,7 +23,7 @@
 <div class="row"><label><input type="radio" class="mode" name="w_mode" value="count" {{ 'checked' if not w.until }}> up to <input data-for="count" name="max_posts" type="number" value="{{ w.max_posts }}" min="1" max="5000" style="width:80px"> new posts</label></div>
 <div class="row"><label><input type="radio" class="mode" name="w_mode" value="date" {{ 'checked' if w.until }}> back to <input data-for="date" name="w_until" value="{{ w.until }}" placeholder="e.g. 03/15/2024" style="width:140px"></label></div>
 <div class="row"><label>every <input name="interval_min" type="number" value="{{ w.interval_min }}" min="15" style="width:80px"> min</label><button>Save</button></div></form></details></td></tr>{% endfor %}</table>
-{% else %}<p class="note">No auto rescans yet. Fill in the form above and press <b>▶ Start auto rescan</b>.</p>{% endif %}
+{% else %}<p class="note">No auto rescans yet. Fill in the form above and press <b>Start auto rescan</b>.</p>{% endif %}
 {% if runs %}<h3>History</h3><p class="note">"New" is how many posts a run added. 0 new with "already" &gt; 0 means the site had nothing new. Deleting a run only removes this history line; imported posts are kept.</p>
 <form action="/scrape-runs/bulk-delete" method="post" onsubmit="return confirm('Delete the selected run(s) from history?')">
 <div class="row"><button class="danger">Delete selected</button></div>

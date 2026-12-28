@@ -26,6 +26,11 @@ EXTRA_PAIRS = [("fg", "card", 4.5), ("mut", "card", 4.5), ("acc", "bg", 4.5), ("
                ("ghostfg", "bg", 4.5)]
 
 SETUPS = [
+    ("Gallery", "Plain dark walls, the pictures bring the colour", {
+        "bg": "#141415", "fg": "#e9e9e8", "mut": "#a1a2a3", "line": "#2f2f31", "head": "#141415", "headfg": "#e9e9e8",
+        "card": "#1d1d1f", "note": "#232325", "notefg": "#e9e9e8", "inbg": "#1d1d1f", "infg": "#e9e9e8",
+        "inline": "#6f7072", "btn": "#35699f", "btnfg": "#ffffff", "ghostfg": "#e2e2e1", "ghostline": "#56575a",
+        "danger": "#c23b3b", "acc": "#8db7e2", "dposted": "#e0b184", "dsaved": "#93c7bb"}),
     ("Midnight blue", "Deep navy, blue header and buttons", {
         "bg": "#0a1224", "fg": "#e8edf7", "mut": "#9aa6bf", "line": "#2b3a5c", "head": "#1e3a8a", "headfg": "#ffffff",
         "card": "#111c33", "note": "#16234a", "notefg": "#e8edf7", "inbg": "#0c1630", "infg": "#e8edf7",
@@ -70,7 +75,7 @@ SETUPS = [
 
 
 # how strongly each setup fades the background picture into its page colour (0 = not at all)
-FADE = {"Midnight blue": "0.55", "Graphite": "0.6", "Forest": "0.55", "High contrast dark": "0.8", "Daylight": "0.75",
+FADE = {"Gallery": "0.6", "Midnight blue": "0.55", "Graphite": "0.6", "Forest": "0.55", "High contrast dark": "0.8", "Daylight": "0.75",
         "Paper": "0.75", "Rose": "0.75", "High contrast light": "0.85"}
 
 

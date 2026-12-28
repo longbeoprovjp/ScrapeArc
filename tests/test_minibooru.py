@@ -183,7 +183,7 @@ def test_dup_buttons_and_backfill(env, monkeypatch):
         a, _ = core.ingest(c, scene(env / "w.png", 3), ["site_tag"])
         b, _ = core.ingest(c, scene(env / "p.jpg", 3, size=(320, 240), fmt="JPEG", quality=50), ["mine"])
     cl = TestClient(create_app())
-    assert "⚠ Possible duplicate" in cl.get(f"/post/{b}").text and "dup</span>" in cl.get("/").text
+    assert 'class="dupbox"><b>Possible duplicate' in cl.get(f"/post/{b}").text and "dup</span>" in cl.get("/").text
     cl.post(f"/post/{b}/dup/{a}/merge", follow_redirects=False)
     with core.connect() as c:
         assert c.execute("SELECT id FROM posts").fetchall()[0][0] == a
@@ -198,7 +198,7 @@ def test_dup_buttons_and_backfill(env, monkeypatch):
         assert c.execute("SELECT COUNT(*) FROM dup_flags").fetchone()[0] == 1
         c.execute("UPDATE dup_flags SET status='dismissed'")
     cl.post("/post/1/dup/2/dismiss")
-    assert "⚠ Possible duplicate" not in cl.get("/post/1").text
+    assert 'class="dupbox"' not in cl.get("/post/1").text
 
 
 def test_file_count_in_search(env):
@@ -223,7 +223,7 @@ def test_auto_rescan_button_and_busy_message(env, monkeypatch):
         w = c.execute("SELECT * FROM watches").fetchone()
         assert (w["max_posts"], w["interval_min"]) == (7, 30)
     page = cl.get("/scrape").text
-    assert "▶ Start auto rescan" in page and "up to 7 new" in page
+    assert ">Start auto rescan" in page and "up to 7 new" in page
     assert watcher.scrape_lock.acquire(blocking=False)
     watcher.current = "auto rescan of https://example.com/list/"
     try:
@@ -671,9 +671,10 @@ def test_info_boxes_and_date_colors(env, tmp_path, monkeypatch):
     assert '<span class="d-saved">' in post and 'rel="noopener noreferrer"' in post
     for key in ('["Info boxes", [["note", "Background"], ["notefg", "Text"]]]', '["dposted", "Upload date"]', '["dsaved", "Saved date"]'):
         assert key in post                                                     # colour roles, grouped by box (Customize screen)
+    assert "--dposted:var(" not in post and "--dsaved:var(" not in post            # nothing in the style overrides those two settings
     scrape = cl.get("/scrape").text
-    assert scrape.count("▶ Start scrape now") == 1 and scrape.count("▶ Start auto rescan") >= 1
-    assert scrape.index('id="oncebox"') < scrape.index("▶ Start scrape now") < scrape.index('id="autobox"') < scrape.index('id="autostart"')
+    assert scrape.count("<button>Start scrape now") == 1 and scrape.count(">Start auto rescan") >= 1
+    assert scrape.index('id="oncebox"') < scrape.index("<button>Start scrape now") < scrape.index('id="autobox"') < scrape.index('id="autostart"')
     assert scrape.count('class="note"') >= 5 and '<details class="howto">' in scrape and '<p class="mut">' not in scrape
 
 

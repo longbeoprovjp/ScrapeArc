@@ -32,7 +32,7 @@ Then choose <b>Run once</b> (one scrape now) or <b>Auto rescan</b> (repeats on a
 <span class="mut">or</span>
 <label><input type="radio" class="mode" name="stop_mode" value="date"> when it reaches posts older than <input data-for="date" name="until" placeholder="e.g. 03/15/2024" style="width:150px"></label></div>
 <p class="note">Posts already saved don't count toward the number. Dates can be typed in any order (03/15/2024, 15/03/2024, 2024-03-15, Mar 15 2024); if it is ambiguous, like 03/04/2024, it is read month first. The post dates are detected from the site.</p>
-<div class="row"><button>▶ Start scrape now</button></div></div>
+<div class="row"><button>Start scrape now</button></div></div>
 
 <div class="modebox stopmode" id="autobox"><h3>Auto rescan <span class="mut">repeats on a timer, uses the URL, keywords and selectors above</span></h3>
 <div class="row"><label>every <input name="interval_min" type="number" value="60" min="15" style="width:80px"> min, each time:</label></div>
@@ -40,11 +40,11 @@ Then choose <b>Run once</b> (one scrape now) or <b>Auto rescan</b> (repeats on a
 <span class="mut">or</span>
 <label><input type="radio" class="mode" name="w_mode" value="date"> go back to <input data-for="date" name="w_until" placeholder="e.g. 03/15/2024" style="width:150px"></label></div>
 <p class="note">Each rescan also stops at the first post that is already saved. The first rescan starts within a few seconds (after any scrape that is running), then it repeats on its own. It appears in the Auto-rescan list below, where you can pause, edit or delete it.</p>
-<div class="row"><button type="submit" formaction="/watches" id="autostart">▶ Start auto rescan</button></div></div>
+<div class="row"><button type="submit" formaction="/watches" id="autostart">Start auto rescan</button></div></div>
 </form>
 <div id="watches-box">{% include "_watches.html" %}</div>
-<style>.modebox{background:var(--card);padding:12px 14px;border-radius:var(--radius);box-shadow:var(--shadow);margin:12px 0;border-left:4px solid var(--acc)}
-.modebox h3{margin:0 0 6px}.lead{margin:0 0 10px;color:var(--fg);background:var(--card);padding:10px 14px;border-radius:var(--radius);box-shadow:var(--shadow)}.howto .note{margin:6px 0 2px}.modebox .note{font-size:13.5px}.modebox h3 .mut{font-size:13px;font-weight:500}.modebox .note{margin:6px 0}
+<style>.modebox{background:var(--card);padding:12px 14px;border-radius:var(--radius);box-shadow:var(--shadow);margin:12px 0}
+.modebox h3{margin:0 0 6px}.lead{margin:0 0 14px;max-width:70ch}.howto .note,.modebox .note{margin:6px 0 2px;padding:0;border:0;background:none;color:var(--mut);font-size:13.5px}.modebox h3 .mut{font-size:13px;font-weight:500}.modebox .note{margin:6px 0}
 .busybar{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);padding:10px 14px;border-radius:var(--radius);border:1px solid var(--acc);margin:12px 0}.busybar[data-href]{cursor:pointer}.busybar[data-href]:hover{background:color-mix(in srgb,var(--acc) 8%,var(--card))}
 .st.run{color:var(--acc)}.wtable td{vertical-align:top}input:disabled{opacity:.4}</style>
 <script>

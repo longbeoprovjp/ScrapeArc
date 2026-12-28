@@ -13,7 +13,7 @@
 </div>
 
 {% set used = disk.files + disk.thumbs + disk.db %}
-{% if low %}<p class="note warn">⚠ <b>Running low on space: {{ size(low) }} free</b> on the drive that holds the archive.
+{% if low %}<p class="note warn"><b>Running low on space: {{ size(low) }} free</b> on the drive that holds the archive.
 New uploads and scrapes will fail when it's full. Empty the <a href="/bin">Bin</a>, clear <a href="/dups/sure">sure duplicates</a>,
 or make room on the drive.</p>{% endif %}
 <section class="spanel"><h3>Storage</h3>
@@ -40,18 +40,18 @@ or make room on the drive.</p>{% endif %}
 </section>{% endif %}
 
 <style>
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:8px 0 16px}
-.tile{display:flex;flex-direction:column;gap:2px;padding:14px 16px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);color:var(--fg)}
-a.tile:hover{text-decoration:none;outline:2px solid color-mix(in srgb,var(--acc) 50%,transparent)}
-.tile b{font-size:26px;letter-spacing:-.02em;line-height:1.15}.tile span{color:var(--mut);font-size:13.5px}
-.spanel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin:0 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 24px;margin:12px 0 26px}
+.tile{display:flex;flex-direction:column;color:var(--fg)}
+a.tile:hover{text-decoration:none}a.tile:hover span{text-decoration:underline}
+.tile b{font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.25}.tile span{color:var(--mut);font-size:13.5px}
+.spanel{padding:18px 0 0;border-top:1px solid var(--line);margin:0 0 24px}
 .spanel h3{margin:0 0 10px}.spanel h3 .mut{font-size:13px;font-weight:500}.spanel p{margin:10px 0 0}
-.diskbar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.diskbar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--acc) 12%,transparent)}
 .diskbar i{display:block;height:100%;min-width:2px}
 .bars{display:flex;align-items:flex-end;gap:4px;height:170px;padding-top:18px}
 .bars.short{height:120px}
 .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;position:relative}
-.bar i{display:block;width:100%;max-width:38px;background:var(--btn);border-radius:5px 5px 2px 2px;min-height:2px}
+.bar i{display:block;width:100%;max-width:38px;background:var(--btn);border-radius:2px 2px 0 0;min-height:2px}
 .bar .v{font-size:11px;color:var(--mut);margin-bottom:2px}.bar .k{font-size:10.5px;color:var(--mut);margin-top:4px;white-space:nowrap}
 @media(max-width:600px){.tile b{font-size:21px}.bars{gap:2px}.bar .v{display:none}.bar .k{font-size:9px;writing-mode:vertical-rl;transform:rotate(180deg)}}
 </style>
