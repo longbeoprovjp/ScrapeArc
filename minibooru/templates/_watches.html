@@ -16,7 +16,7 @@
 <td><div class="row" style="margin:0">
 {% if w.state == 'running' %}<form method="post" action="/watches/{{ w.id }}/stop"><button class="danger">Stop</button></form>{% endif %}
 <form method="post" action="/watches/{{ w.id }}/toggle"><button class="ghost">{{ 'Pause' if w.enabled else 'Resume' }}</button></form>
-<form method="post" action="/watches/{{ w.id }}/run"><button class="ghost">Run now</button></form>
+{% if w.state != 'running' %}<form method="post" action="/watches/{{ w.id }}/run"><button class="ghost">Run now</button></form>{% endif %}
 <form method="post" action="/watches/{{ w.id }}/delete" onsubmit="return confirm('Delete this auto rescan?{% if w.state == 'running' %} It is running and will be stopped.{% endif %}')"><button class="ghost" style="color:var(--danger)">Delete</button></form></div>
 <details style="margin:6px 0 0;padding:6px 10px"><summary>Edit</summary>
 <form method="post" action="/watches/{{ w.id }}/edit" class="stopmode">

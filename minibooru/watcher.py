@@ -67,7 +67,7 @@ def run_watch(wid: int, log=lambda m: None, cancel_event=None) -> None:
             # when an earlier run saved something to catch up to: a new watch's limit says how far back to begin.
             if st["stopped"] in (3, 4) or st["cancelled"] or st.get("unfinished"):
                 gap = gap or (begun if had else "")
-            else:
+            elif ok:   # a rescan that found nothing at all hasn't caught up with anything
                 gap = ""
             result = (f"{st['new']} new, {st['already']} already had, {st['matched']} matched of {st['seen']} scanned"
                       + (", stopped at a post already saved" if st["stopped"] == 1 else "")

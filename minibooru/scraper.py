@@ -18,6 +18,7 @@ import socket
 import tempfile
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -50,12 +51,15 @@ class RunLog(list):
         self.cap, self.dropped = cap, 0
         self.started, self.finished = time.time(), None
         self.page = None           # listing page being read now (shown on the run page)
+        self.page_url = None       # ... and its address
 
     def append(self, line):
         super().append(line)
-        m = re.match(r"(?:Listing page|Scraping from page) (\d+)", str(line))
+        m = re.match(r"(?:Listing page|Scraping from page) (\d+)(?::\s*(\S+))?", str(line))
         if m:
             self.page = int(m.group(1))
+            if m.group(2):
+                self.page_url = m.group(2)
         if len(self) > self.cap:
             n = len(self) - self.cap
             del self[:n]
@@ -119,6 +123,8 @@ class Options:
     single: bool = False            # the URL is ONE post (not a listing): import just that page, see scrape_single
     start_page: int = 1             # listing page to begin at (to resume a long run without re-reading the first pages)
     allow_private: bool = field(default_factory=lambda: bool(os.environ.get("MINIBOORU_ALLOW_PRIVATE")))
+    start_url: str = ""             # address of start_page when known, otherwise worked out from the URL
+    on_import: Callable | None = None   # called after each successful import is committed
 
 
 # ---------- polite HTTP ----------
@@ -737,8 +743,10 @@ def _scrape_card(c, f, card, opt, stats, log, older):
         return older, False
     log(f"+ {card.title}  [{', '.join(hits)}]" + (f"  · dated {card.posted[:10]}" if card.posted else ""))
     f.in_post = True
+    imported = False
     try:
         _import_post(c, f, card, opt, stats, log)
+        imported = True
         if opt.until:
             older = 0
     except TooOld as e:
@@ -761,6 +769,8 @@ def _scrape_card(c, f, card, opt, stats, log, older):
     finally:
         f.in_post = False
     c.commit()
+    if imported and opt.on_import is not None:
+        opt.on_import()
     return older, False
 
 
@@ -786,7 +796,7 @@ def scrape(c, url: str, opt: Options, log=print) -> dict:
     try:
         first = max(1, opt.start_page)
         if first > 1:
-            page_url = listing_page_url(url, first)
+            page_url = opt.start_url or listing_page_url(url, first)
             log(f"Scraping from page {first}")
         for page_no in range(first, first + opt.pages):
             if stats["new"] + stats["duplicate"] >= opt.limit:

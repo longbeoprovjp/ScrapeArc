@@ -49,6 +49,7 @@ def register(app, ctx):
 
     RESUME_KEY = "unfinished_run"     # a manual run that was going when the app stopped (restart, deploy, power cut)
 
+    resuming = threading.Event()      # set while an unfinished run may still be continued by itself (resume_unfinished)
     RESUME_TRIES = 3                  # give up after this many restarts without getting past the same page
 
     def start_manual(spec: dict, resumed: dict | None = None) -> str:
@@ -56,14 +57,28 @@ def register(app, ctx):
         While it runs, its settings and current listing page are saved, so a restart can continue it."""
         if not watcher.scrape_lock.acquire(blocking=False):
             raise HTTPException(409, f"Busy: {watcher.current or 'a scrape'} is still running. Try again when it finishes (see the Scrape page).")
+        try:
+            if resuming.is_set() and resumed is None and not spec["single"]:   # it would overwrite the bookmark
+                with core.connect() as c:
+                    if core.get_setting(c, RESUME_KEY):
+                        raise HTTPException(409, "A scrape that a restart cut off is about to continue by itself. Wait until it runs (see the Scrape page), then stop it if you don't want it.")
+            return start_locked(spec, resumed)
+        except BaseException:
+            watcher.scrape_lock.release()
+            raise
+
+    def start_locked(spec: dict, resumed: dict | None) -> str:
+        """start_manual's work, with scrape_lock held; the thread it starts releases the lock."""
         url, single = spec["url"], spec["single"]
         state = dict(resumed or {"spec": spec, "started": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()), "resumes": 0})
         state["page"] = spec["start_page"]
+        state.setdefault("done", 0)
         stop_text = spec["stop_text"] + (f" · starting at listing page {spec['start_page']}" if spec["start_page"] > 1 else "")
         stop_event = threading.Event()
         opt = scraper.Options(keywords=spec["keywords"], limit=spec["limit"], card=spec["card"], title=spec["title"],
                               tag=spec["tag"], media=spec["media"], date=spec["date"], until=spec["until"],
-                              cancel=stop_event, single=single, start_page=spec["start_page"])
+                              cancel=stop_event, single=single, start_page=spec["start_page"],
+                              start_url=(state.get("page_url") or "") if resumed is not None else "")
         jid = uuid.uuid4().hex[:8]
         job = jobs[jid] = {"url": url, "keywords": spec["keywords"] or ["(single post: no keyword filter)"],
                            "log": scraper.RunLog(watcher.MAX_LOG_LINES), "running": True, "stats": None,
@@ -79,12 +94,24 @@ def register(app, ctx):
 
         def log(line):
             job["log"].append(line)
-            if not single and job["log"].page and job["log"].page != state["page"]:
+            if not single and job["log"].page and (job["log"].page != state["page"] or
+                                                   job["log"].page_url and job["log"].page_url != state.get("page_url")):
                 state["page"] = job["log"].page
+                state["page_url"] = job["log"].page_url
                 try:
                     save_state(state)
                 except Exception:
                     pass                  # a busy database only delays the bookmark of the page
+
+        def on_import():                  # over all resumes, so a post limit counts this run's own posts only
+            state["done"] += 1
+            try:
+                save_state(state)
+            except Exception:
+                pass
+
+        if not single:
+            opt.on_import = on_import
 
         def work():
             watcher.current, watcher.current_jid = f"manual scrape of {url}", jid
@@ -114,34 +141,45 @@ def register(app, ctx):
         threading.Thread(target=work, daemon=True).start()
         return jid
 
-    def resume_unfinished(delay: float = 60.0):   # gives the network time to come back after a power cut
+    def resume_unfinished(delay: float = 60.0, retry: float = 30.0):   # gives the network time to come back after a power cut
         """At start-up: continue a manual run that the last shutdown cut off, from the listing page it had reached."""
-        time.sleep(delay)
         with core.connect() as c:
-            raw = core.get_setting(c, RESUME_KEY)
-            if not raw:
-                return
+            if not core.get_setting(c, RESUME_KEY):
+                return                    # nothing to continue; a bookmark that appears from here on belongs to a new run
+        time.sleep(delay)
+        while True:
+            with core.connect() as c:
+                raw = core.get_setting(c, RESUME_KEY)
+                if not raw:
+                    return
+                try:
+                    state = json.loads(raw)
+                    spec = dict(state["spec"])
+                except (ValueError, KeyError, TypeError):
+                    c.execute("DELETE FROM settings WHERE key=?", (RESUME_KEY,))
+                    return
+                page = max(1, int(state.get("page") or spec["start_page"]))
+                tries = state.get("resumes", 0) + 1 if page == state.get("last_resume_page") else 1
+                if tries > RESUME_TRIES:
+                    c.execute("DELETE FROM settings WHERE key=?", (RESUME_KEY,))
+                    print(f"Not resuming the unfinished scrape: it stopped at page {page} {RESUME_TRIES} times in a row.")
+                    return
+                if not spec["until"]:      # 'stop after N posts': only the ones still missing
+                    if "done" not in state:
+                        state["done"] = c.execute("SELECT COUNT(*) FROM posts WHERE created >= ?", (state["started"],)).fetchone()[0]
+                    spec["limit"] -= state["done"]
+                    if spec["limit"] <= 0:
+                        c.execute("DELETE FROM settings WHERE key=?", (RESUME_KEY,))
+                        return
+            spec["start_page"] = page
+            state.update(resumes=tries, last_resume_page=page)
             try:
-                state = json.loads(raw)
-                spec = dict(state["spec"])
-            except (ValueError, KeyError, TypeError):
-                c.execute("DELETE FROM settings WHERE key=?", (RESUME_KEY,))
+                start_manual(spec, resumed=state)
                 return
-            page = max(1, int(state.get("page") or spec["start_page"]))
-            tries = state.get("resumes", 0) + 1 if page == state.get("last_resume_page") else 1
-            if tries > RESUME_TRIES:
-                c.execute("DELETE FROM settings WHERE key=?", (RESUME_KEY,))
-                print(f"Not resuming the unfinished scrape: it stopped at page {page} {RESUME_TRIES} times in a row.")
-                return
-            if not spec["until"]:      # 'stop after N posts': only the ones still missing
-                done = c.execute("SELECT COUNT(*) FROM posts WHERE created >= ?", (state["started"],)).fetchone()[0]
-                spec["limit"] = max(1, spec["limit"] - done)
-        spec["start_page"] = page
-        state.update(resumes=tries, last_resume_page=page)
-        try:
-            start_manual(spec, resumed=state)
-        except HTTPException:
-            pass                          # something else is scraping; the saved run stays for the next start-up
+            except HTTPException as e:
+                if e.status_code != 409:
+                    raise
+                time.sleep(retry)         # something else is scraping (an overdue rescan): wait for it
 
     @app.post("/scrape")
     def scrape_start(url: str = Form(...), keywords: str = Form(""),
@@ -161,10 +199,17 @@ def register(app, ctx):
                 "start_page": 1 if single else max(1, min(start_page, 1_000_000))}
         return RedirectResponse(f"/scrape/{start_manual(spec)}", 303)
 
-    app.state.resume_unfinished = resume_unfinished   # (tests call it directly)
+    app.state.resume_unfinished, app.state.resuming = resume_unfinished, resuming   # (for the tests)
+
+    def resume_at_start():
+        try:
+            resume_unfinished()
+        finally:
+            resuming.clear()
 
     if scheduler:
-        threading.Thread(target=resume_unfinished, daemon=True, name="minibooru-resume").start()
+        resuming.set()
+        threading.Thread(target=resume_at_start, daemon=True, name="minibooru-resume").start()
 
     @app.post("/scrape/{jid}/stop")
     def scrape_stop(jid: str, next: str = Form("")):
@@ -217,6 +262,8 @@ def register(app, ctx):
             if action == "toggle":
                 c.execute("UPDATE watches SET enabled=1-enabled WHERE id=?", (wid,))
             elif action == "run":
+                if watcher.running_wid == wid:
+                    raise HTTPException(409, "This auto rescan is already running.")
                 c.execute("UPDATE watches SET next_run=0, enabled=1 WHERE id=?", (wid,))
             elif action == "stop":       # stop the run in progress; the watch itself stays scheduled
                 if watcher.running_wid == wid and watcher.cancel is not None:
